@@ -26,7 +26,7 @@ poetry run robot --outputdir output --listener evidoc.listener tests/
 poetry run evidoc build --input-dir output/evidoc/metadata --output-dir output/evidoc/reports --formats pdf,docx
 ```
 
-El listener crea un `result.json` por prueba. `build` genera un PDF y un DOCX por caso y escribe `upload-manifest.json`. El nombre del documento procede del nombre del caso, con los caracteres del sistema de archivos ajustados. Cada página muestra como máximo dos capturas. Si solo ejecutas las pruebas una vez, no necesitas `merge`.
+El listener crea un `result.json` por prueba. `build` genera un PDF y un DOCX por caso y escribe `upload-manifest.json`. El nombre del documento procede del nombre del caso, con los caracteres del sistema de archivos ajustados. Cada página muestra como máximo dos capturas. Puedes reutilizar las mismas carpetas todas las veces que necesites: `build` selecciona el último resultado completo por caso y renueva el reporte correspondiente. No necesitas `merge` cuando tus metadatos están en la misma carpeta.
 
 ## 3. Registra otros archivos cuando corresponda
 
@@ -38,7 +38,11 @@ Attach File    ${OUTPUT DIR}${/}caratula.pdf    description=Carátula de la pól
 
 `Attach File` registra su ruta absoluta en el resultado. Al construir el manifiesto, EviDoc comprueba que el archivo aún exista y agrega esa misma ruta a `files` del caso. No copia el archivo ni lo incrusta en PDF o Word.
 
-## 4. Añade defectos después de ejecutar
+## 4. Reejecuta sin crear carpetas
+
+Si corriges un defecto y vuelves a ejecutar algunos casos, repite los mismos comandos apuntando a tus directorios configurados. Los casos no repetidos se conservan y los documentos de los casos repetidos se actualizan. [Consulta el ejemplo visual](../guias/reportes-y-salidas.md#reejecutar-en-la-misma-carpeta).
+
+## 5. Añade defectos después de ejecutar
 
 ```bash
 poetry run evidoc build --input-dir output/evidoc/metadata --output-dir output/evidoc/reports --defect 'Registrar solicitud=BUG-123'

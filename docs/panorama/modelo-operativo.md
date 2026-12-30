@@ -9,7 +9,7 @@ EviDoc registra evidencias mientras se ejecuta cada prueba y construye los docum
 
 Cada resultado contiene `run_id` y `test_id` para identificar la ejecución y sus archivos internos. Los nombres de PDF y DOCX derivan solamente del nombre del caso. Los archivos descargados registrados con `Attach File` permanecen en su ruta original.
 
-Si tienes varias ejecuciones del mismo conjunto de pruebas, puedes usar `merge` para seleccionar el último resultado completo de cada caso antes de `build`. `merge` no es necesario cuando trabajas con una sola ejecución.
+`build` selecciona automáticamente el último resultado completo por caso en la carpeta de metadatos, incluso si se reutiliza entre ejecuciones. Si las ejecuciones están en carpetas de metadatos diferentes, usa `merge` antes de `build`.
 
 | Opción | Efecto |
 | --- | --- |

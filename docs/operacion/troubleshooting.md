@@ -2,7 +2,7 @@
 
 ## No se genera ningún reporte
 
-Comprueba que `--input-dir` apunta a la carpeta `metadata` con los `result.json`, o a la carpeta final con `merged-results.json`. Si usaste `--exclude-status`, comprueba que no se filtraron todos los casos. Un `build` sin `merge` funciona con la carpeta de una sola ejecución.
+Comprueba que `--input-dir` apunta a la carpeta `metadata` con los `result.json`, o a la carpeta final con `merged-results.json`. Si usaste `--exclude-status`, comprueba que no se filtraron todos los casos. Un `build` sin `merge` funciona con cualquier carpeta de metadatos reutilizada, sin importar cuántas veces se hayan ejecutado los mismos casos.
 
 ## Falta una captura
 
@@ -12,9 +12,9 @@ Usa `Capture Page Evidence`, `Capture Element Evidence` o `Capture Desktop Evide
 
 Regístralo con `Attach File    ${ruta}` dentro del caso de prueba. El archivo debe existir cuando se llama a la keyword y seguir existiendo al ejecutar `build`. EviDoc informa el caso y la ruta si encuentra una referencia rota.
 
-## `merge` dice que hay un caso duplicado
+## Repetí un caso en la misma carpeta
 
-Cada carpeta de entrada debe contener un solo resultado por caso. Revisa si reutilizaste la misma carpeta de metadata para varias ejecuciones o si dos casos tienen el mismo nombre completo. Usa carpetas separadas para cada ejecución.
+No crees una carpeta nueva manualmente. Conserva tu configuración, vuelve a ejecutar el caso y repite `build`. El motor selecciona la última evidencia completa por caso. Si el último estado quedó excluido, el caso no aparece en el nuevo manifiesto; un reporte antiguo puede seguir físicamente en el destino.
 
 ## Ya no están las carpetas originales tras `merge`
 

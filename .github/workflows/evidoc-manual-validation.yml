@@ -1,0 +1,38 @@
+name: Validate EviDoc and refresh offline manual
+on:
+  push:
+    branches: ['codex/evidoc-repeated-output-manual']
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/evidoc-repeated-output-manual
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          python -m pip install poetry==2.1.3
+          poetry install --with dev,test,acceptance,docs
+      - name: Rebuild offline manual
+        run: poetry run mkdocs build --strict --site-dir evidoc/resources/docs/site
+      - name: Test
+        run: poetry run pytest -q
+      - name: Verify packaged manual
+        run: |
+          test -f evidoc/resources/docs/site/index.html
+          grep -q 'Reejecutar casos' evidoc/resources/docs/site/index.html
+          poetry build -f wheel
+      - name: Commit rebuilt manual to integration branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidoc/resources/docs/site
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: rebuild offline EviDoc manual"
+            git push origin HEAD:codex/evidoc-repeated-output-manual
+          fi

@@ -11,6 +11,7 @@ theme:
   logo: assets/images/logo-mark.svg
   icon:
     annotation: material/plus-circle
+    repo: fontawesome/brands/github
   palette:
     - media: "(prefers-color-scheme)"
       scheme: default
@@ -33,9 +34,7 @@ theme:
       toggle:
         icon: material/brightness-4
         name: Cambiar a preferencia del sistema
-  font:
-    text: IBM Plex Sans
-    code: IBM Plex Mono
+  font: false
   features:
     - navigation.sections
     - navigation.tabs
@@ -56,6 +55,7 @@ theme:
 plugins:
   - search:
       lang: es
+  - offline
   - glightbox
   - section-index
   - minify:
@@ -106,23 +106,23 @@ nav:
   - Inicio: index.md
   - Panorama:
       - panorama/index.md
-      - Que Es Evidoc: panorama/que-es-evidoc.md
+      - Qué es EviDoc: panorama/que-es-evidoc.md
       - Modelo Operativo: panorama/modelo-operativo.md
-      - Arquitectura Tecnica: panorama/arquitectura-tecnica.md
+      - Arquitectura técnica: panorama/arquitectura-tecnica.md
       - Perfiles De Uso: panorama/perfiles-de-uso.md
-  - Primeros Pasos:
+  - Primeros pasos:
       - primeros-pasos/index.md
-      - Instalacion: primeros-pasos/instalacion.md
+      - Instalación: primeros-pasos/instalacion.md
       - Recorrido Guiado: primeros-pasos/recorrido-guiado.md
       - Evidencia Robot: primeros-pasos/evidencia-robot.md
-      - Configuracion Basica: primeros-pasos/configuracion-basica.md
-  - Guias Tecnicas:
+      - Configuración básica: primeros-pasos/configuracion-basica.md
+  - Guías técnicas:
       - guias/index.md
       - CLI: guias/cli.md
       - TUI: guias/tui.md
       - Python API: guias/python-api.md
       - Robot Framework: guias/robot-framework.md
-      - Reportes Y Salidas: guias/reportes-y-salidas.md
+      - Reportes y reejecuciones: guias/reportes-y-salidas.md
   - Referencia:
       - referencia/index.md
       - Estructura De Resultados: referencia/estructura-de-resultados.md
@@ -131,4 +131,4 @@ nav:
   - Operacion:
       - operacion/index.md
       - Buenas Practicas: operacion/buenas-practicas.md
-      - Troubleshooting: operacion/troubleshooting.md
+      - Solución de problemas: operacion/troubleshooting.md

@@ -11,4 +11,4 @@ poetry run evidoc build --input-dir output/evidoc/metadata --output-dir output/e
 
 El segundo comando produce un documento por caso y `upload-manifest.json` con las rutas absolutas de los archivos a cargar. Si descubres un defecto después de la ejecución, repite `build` con `--defect 'Nombre del caso=BUG-123'`. Puedes excluir casos con `--exclude-status FAIL,SKIP`.
 
-Cuando necesites combinar los resultados de varias ejecuciones, consulta [`merge`](../guias/cli.md#merge-resultados-de-varias-ejecuciones-opcional). Ese comando es opcional; no hace falta para generar reportes de una sola ejecución.
+Cuando reutilices una misma carpeta de metadatos, repite `build` directamente: se utiliza el último resultado por caso. Solo para combinar resultados de carpetas distintas, consulta [`merge`](../guias/cli.md#merge-resultados-de-varias-carpetas-opcional).

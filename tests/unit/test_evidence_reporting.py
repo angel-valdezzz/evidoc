@@ -104,15 +104,73 @@ def test_report_markers_follow_step_status(tmp_path: Path) -> None:
     )
 
 
-def test_same_case_name_cannot_overwrite_a_report(tmp_path: Path) -> None:
+def test_build_reuses_metadata_and_report_directories(tmp_path: Path) -> None:
+    from pypdf import PdfReader
+
+    source = tmp_path / "custom" / "metadata"
+    destination = tmp_path / "custom" / "reports"
+    first = EvidocAPI(root_dir=source)
+    first.start_test("TC-01", full_name="Suite.TC-01")
+    first.log_step("Original attempt")
+    first.end_test("FAIL", 0.1)
+    first.start_test("TC-02", full_name="Suite.TC-02")
+    first.log_step("Keep this case")
+    first.end_test("PASS", 0.1)
+    build(source, destination, ["pdf", "docx"])
+
+    # A new invocation reuses the very same directories.
+    second = EvidocAPI(root_dir=source)
+    second.start_test("TC-01", full_name="Suite.TC-01")
+    second.log_step("Replacement attempt")
+    second.end_test("PASS", 0.2)
+    outputs = build(source, destination, ["pdf", "docx"], exclude_status="FAIL")
+    assert {path.name for path in outputs} == {
+        "TC-01.pdf", "TC-01.docx", "TC-02.pdf", "TC-02.docx"
+    }
+    pdf_text = "".join(page.extract_text() for page in PdfReader(destination / "TC-01.pdf").pages)
+    assert "Replacement attempt" in pdf_text
+    assert "Original attempt" not in pdf_text
+    docx_text = "\n".join(p.text for p in Document(destination / "TC-01.docx").paragraphs)
+    assert "Replacement attempt" in docx_text
+    assert "Original attempt" not in docx_text
+    assert len(list(source.rglob("result.json"))) == 3
+    manifest = json.loads((destination / "upload-manifest.json").read_text())
+    assert {case["name"] for case in manifest["tests"]} == {"TC-01", "TC-02"}
+
+
+def test_exclusion_applies_after_selecting_latest_attempt(tmp_path: Path) -> None:
     source = tmp_path / "metadata"
     api = EvidocAPI(root_dir=source)
-    for _ in range(2):
-        api.start_test("Same case")
+    for status in ("PASS", "FAIL"):
+        api.start_test("TC-01", full_name="Suite.TC-01")
+        api.end_test(status, 0.1)
+    destination = tmp_path / "reports"
+    assert build(source, destination, ["pdf"], exclude_status="FAIL") == []
+    manifest = json.loads((destination / "upload-manifest.json").read_text())
+    assert manifest == {"tests": []}
+
+
+def test_distinct_cases_with_same_report_name_cannot_overwrite(tmp_path: Path) -> None:
+    source = tmp_path / "metadata"
+    api = EvidocAPI(root_dir=source)
+    for suite in ("Suite A", "Suite B"):
+        api.start_test("Same case", full_name=f"{suite}.Same case")
         api.end_test("PASS", 0.1)
     with pytest.raises(ValueError, match="Case names must be unique"):
         build(source, tmp_path / "reports", ["pdf"])
     assert not (tmp_path / "reports").exists()
+
+
+def test_merge_selects_latest_attempt_inside_each_directory(tmp_path: Path) -> None:
+    source = tmp_path / "metadata"
+    api = EvidocAPI(root_dir=source)
+    for status in ("FAIL", "PASS"):
+        api.start_test("TC-01", full_name="Suite.TC-01")
+        api.end_test(status, 0.1)
+    index = merge([source], tmp_path / "merged")
+    results = FilesystemResultRepository(result_schema_path()).load_test_results(index.parent)
+    assert len(results) == 1
+    assert results[0].test_case.status.value == "PASS"
 
 
 def test_defects_apply_only_to_named_cases_during_build(tmp_path: Path) -> None:

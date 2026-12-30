@@ -35,7 +35,7 @@ poetry run robot --outputdir output --listener evidoc.listener tests/
 poetry run evidoc build --input-dir output/evidoc/metadata --output-dir output/evidoc/reports --formats pdf,docx
 ```
 
-La segunda orden produce `Nombre_del_caso.pdf`, `Nombre_del_caso.docx` y `upload-manifest.json`. Si solo necesitas PDF, usa `--formats pdf`. El manifiesto contiene una lista `tests`; cada entrada tiene `name` y `files` con rutas absolutas a documentos y archivos registrados. Con una sola ejecución basta `build`.
+La segunda orden produce `Nombre_del_caso.pdf`, `Nombre_del_caso.docx` y `upload-manifest.json`. Si solo necesitas PDF, usa `--formats pdf`. El manifiesto contiene una lista `tests`; cada entrada tiene `name` y `files` con rutas absolutas a documentos y archivos registrados. Si reutilizas la misma carpeta de metadatos para varias ejecuciones también basta `build`: selecciona el último resultado completo de cada caso y actualiza los documentos correspondientes. Los intentos anteriores permanecen en disco.
 
 ## Defectos y selección de casos
 
@@ -51,7 +51,7 @@ poetry run evidoc build --input-dir output/evidoc/metadata --defect 'TC036=BUG-1
 
 Repite `--defect 'TC036=BUG-789'` para asignar dos claves a un mismo caso. El nombre debe coincidir con `${TEST NAME}` de Robot, o con el nombre completo único de la prueba. Un defecto sin nombre se rechaza cuando hay más de un caso seleccionado. `--exclude-status FAIL,SKIP` retira esos casos de los reportes y del manifiesto antes de asignar defectos. Los metadatos originales no cambian.
 
-Si tienes resultados de más de una ejecución y deseas conservar el último resultado por caso, usa `merge` antes de `build`:
+Si tienes resultados en **carpetas de metadatos diferentes**, usa `merge` antes de `build`:
 
 ```bash
 poetry run evidoc merge --input-dir output/primera/metadata --input-dir output/segunda/metadata --output-dir output/final/metadata

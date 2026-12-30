@@ -46,5 +46,5 @@ Necesita gobernar la calidad del uso de Evidoc, no solo ejecutarlo.
 
 - Define convenciones de nombres.
 - Revisa estructura de carpetas.
-- Estandariza cuando usar `run` vs `single`.
+- Estandariza rutas, criterios de exclusión y cuándo usar `merge` para carpetas diferentes.
 - Determina si la salida debe ser `pdf` o `docx`.

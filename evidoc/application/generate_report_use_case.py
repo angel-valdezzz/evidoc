@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from evidoc.application.located_result import LocatedResult
+from evidoc.application.located_result import LocatedResult, latest_attempts
 from evidoc.application.report_filename import safe_name
 from evidoc.application.report_renderer import ReportRenderer
 from evidoc.application.result_repository import ResultRepository
@@ -21,7 +21,7 @@ class GenerateReportUseCase:
     ) -> list[LocatedResult]:
         return [
             item
-            for item in self._result_repository.load_located_results(source_dir)
+            for item in latest_attempts(self._result_repository.load_located_results(source_dir))
             if item.result.test_case.status not in (exclude_status or set())
         ]
 
@@ -37,8 +37,8 @@ class GenerateReportUseCase:
         if len(names) != len(set(names)):
             raise ValueError(
                 "Case names must be unique within the metadata directory to generate "
-                "reports without overwriting files. Use separate metadata directories "
-                "for separate executions."
+                "reports without overwriting files. Distinct cases with the same "
+                "report name require unique case names."
             )
         config.output_dir.mkdir(parents=True, exist_ok=True)
         return [

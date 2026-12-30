@@ -11,7 +11,7 @@ poetry run evidoc docs library
 poetry run evidoc tui
 ```
 
-Consulta la [guía de comandos](../guias/cli.md) para todas las opciones, ejemplos y reglas de asignación de defectos. `build` funciona sin `merge` con una sola ejecución.
+Consulta la [guía de comandos](../guias/cli.md) para todas las opciones, ejemplos y reglas de asignación de defectos. `build` funciona sin `merge` cuando se reutiliza la misma carpeta de metadatos, aunque haya varias ejecuciones.
 
 ## Robot Framework
 

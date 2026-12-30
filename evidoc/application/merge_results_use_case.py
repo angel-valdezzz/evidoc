@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from evidoc.application.located_result import LocatedResult
+from evidoc.application.located_result import LocatedResult, latest_attempts
 from evidoc.application.result_repository import ResultRepository
 
 
@@ -17,13 +17,9 @@ class MergeResultsUseCase:
         for directory in input_dirs:
             if not directory.is_dir():
                 raise ValueError(f"Metadata directory does not exist: {directory}")
-            current: set[str] = set()
-            for located in self._repository.load_located_results(directory):
-                key = located.case_key
-                if key in current:
-                    raise ValueError(f"Duplicate case within metadata directory {directory}: {key}")
-                current.add(key)
-                selected[key] = located  # Later inputs replace the complete earlier attempt.
+            for located in latest_attempts(self._repository.load_located_results(directory)):
+                # Later directories replace the complete earlier attempt.
+                selected[located.case_key] = located
         if not selected:
             raise ValueError("No test results found in the metadata directories")
         return self._repository.save_merged_results(output_dir, list(selected.values()))

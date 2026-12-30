@@ -28,7 +28,7 @@ index = merge(
 reports = build(input_dir=index.parent, output_dir="output/final/reports")
 ```
 
-`merge()` devuelve la ruta de `merged-results.json`. Selecciona el último resultado completo para cada caso y mantiene referencias a los archivos de las ejecuciones originales. Con una ejecución, usa `build()` directamente.
+`merge()` devuelve la ruta de `merged-results.json`. Selecciona el último resultado completo para cada caso y mantiene referencias a los archivos de las ejecuciones originales. Si reutilizas la misma carpeta de metadatos, incluso después de varias ejecuciones, usa `build()` directamente: escoge el último resultado completo de cada caso. El filtro se aplica después.
 
 ## Captura desde Python
 
