@@ -197,3 +197,6 @@
   .md-typeset .evidoc-pipeline > div:not(:last-child)::after { content: "↓"; left: calc(50% - .5rem); top: auto; bottom: -.7rem; }
   .md-typeset .evidoc-nav > ul > li { min-height: 0; }
 }
+
+/* Bash's lexer deliberately leaves executable names and flags as plain text. */
+.md-typeset .language-bash code { color: var(--evidoc-blue); }

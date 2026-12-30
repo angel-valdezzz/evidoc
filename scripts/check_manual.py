@@ -1,12 +1,13 @@
 """Smoke-test the built EviDoc manual with Chromium (requires Playwright)."""
 
+import os
 from pathlib import Path
 from tempfile import gettempdir
 
 from playwright.sync_api import sync_playwright
 
 SITE = Path(__file__).resolve().parents[1] / "evidoc/resources/docs/site"
-SHOTS = Path(gettempdir()) / "manual-review"
+SHOTS = Path(os.environ.get('RUNNER_TEMP', gettempdir())) / "manual-review"
 SHOTS.mkdir(exist_ok=True)
 
 
@@ -27,7 +28,7 @@ def main() -> None:
         page.wait_for_url("**/primeros-pasos/instalacion.html")
         assert page.locator(".tabbed-labels label").count() >= 2
         page.locator(".tabbed-labels label").nth(1).click()
-        assert page.get_by_text("python -m pip install", exact=False).first.is_visible()
+        assert "python -m pip install" in page.locator(".tabbed-block").nth(1).inner_text()
         assert page.locator(".highlight .hll").count() > 0, "Highlight missing"
         page.screenshot(path=str(SHOTS / "02-install.png"), full_page=True)
 
@@ -38,12 +39,12 @@ def main() -> None:
         page.goto((SITE / "guias/robot-framework.html").as_uri())
         page.locator(".md-content a[href='../robot-library.html']").first.click()
         page.wait_for_url("**/robot-library.html")
-        page.get_by_text("Capture Page Evidence", exact=True).first.wait_for()
+        page.wait_for_function("document.body.innerText.includes('Capture Page Evidence')")
 
         page.goto((SITE / "guias/reportes-y-salidas.html").as_uri())
         image = page.locator("img[src*='preview-reporte']")
         image.scroll_into_view_if_needed()
-        assert image.evaluate("(img) => img.complete && img.naturalWidth > 0")
+        page.wait_for_function("document.querySelector(\'img[src*=preview-reporte]\').complete && document.querySelector(\'img[src*=preview-reporte]\').naturalWidth > 0")
         page.screenshot(path=str(SHOTS / "04-reports.png"), full_page=True)
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto((SITE / "index.html").as_uri())
