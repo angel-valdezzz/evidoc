@@ -21,11 +21,24 @@ class LocatedResult:
 
 def latest_attempts(results: Iterable[LocatedResult]) -> list[LocatedResult]:
     """Select the newest completed result per logical case, preserving case order."""
+    items = list(results)
+    full_names: dict[str, set[str]] = {}
+    for item in items:
+        case = item.result.test_case
+        if case.full_name:
+            full_names.setdefault(case.name, set()).add(case.full_name)
+
     selected: dict[str, LocatedResult] = {}
-    for item in results:
-        previous = selected.get(item.case_key)
+    for item in items:
+        case = item.result.test_case
+        # Older results lacked full_name. Reconcile only an unambiguous short name.
+        candidates = full_names.get(case.name, set())
+        key = item.case_key
+        if not case.full_name and len(candidates) == 1:
+            key = next(iter(candidates))
+        previous = selected.get(key)
         if previous is None or _attempt_order(item) >= _attempt_order(previous):
-            selected[item.case_key] = item
+            selected[key] = item
     return list(selected.values())
 
 

@@ -78,7 +78,7 @@ No necesitas crear una carpeta por ejecución ni ejecutar `merge` si todos los i
 
 </div>
 
-El generador identifica cada caso por su nombre completo (suite y caso cuando está disponible; de lo contrario, por su nombre). Selecciona el resultado completo más reciente por fecha de finalización. Conserva los casos no reejecutados, los JSON y las capturas de intentos previos. Actualiza los documentos con el mismo nombre en la carpeta de reportes.
+El generador identifica cada caso por su nombre completo (suite y caso) cuando está disponible. Si un resultado antiguo solo contiene el nombre corto, se asocia con un único nombre completo coincidente cuando no hay ambigüedad. Selecciona el resultado completo más reciente por fecha de finalización. Conserva los casos no reejecutados, los JSON y las capturas de intentos previos. Actualiza los documentos con el mismo nombre en la carpeta de reportes.
 
 !!! warning "El filtrado utiliza el último intento"
     Si TC-02 pasó en una primera ejecución pero falló en la siguiente, `--exclude-status FAIL` lo excluye. No recupera un PASS viejo. El manifiesto refleja exclusivamente la selección actual. Los PDF o DOCX preexistentes que ya no estén seleccionados no se eliminan automáticamente.

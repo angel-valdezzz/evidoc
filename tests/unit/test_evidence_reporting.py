@@ -138,6 +138,19 @@ def test_build_reuses_metadata_and_report_directories(tmp_path: Path) -> None:
     assert {case["name"] for case in manifest["tests"]} == {"TC-01", "TC-02"}
 
 
+def test_build_reuses_legacy_result_without_full_name(tmp_path: Path) -> None:
+    source = tmp_path / "metadata"
+    api = EvidocAPI(root_dir=source)
+    api.start_test("TC-01")
+    api.end_test("FAIL", 0.1)
+    api.start_test("TC-01", full_name="Suite.TC-01")
+    api.end_test("PASS", 0.2)
+
+    outputs = build(source, tmp_path / "reports", ["pdf"])
+    assert [path.name for path in outputs] == ["TC-01.pdf"]
+    assert len(list(source.rglob("result.json"))) == 2
+
+
 def test_exclusion_applies_after_selecting_latest_attempt(tmp_path: Path) -> None:
     source = tmp_path / "metadata"
     api = EvidocAPI(root_dir=source)

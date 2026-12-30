@@ -19,3 +19,6 @@ Las capturas de escritorio necesitan una sesión gráfica activa. Usa `poetry ru
 poetry run evidoc docs manual
 poetry run evidoc docs library
 ```
+
+!!! info "Manual verdaderamente offline"
+    El manual, sus estilos, iconos y el recurso del buscador se distribuyen junto con el wheel. Puedes abrirlo aunque no tengas Internet. Los enlaces hacia GitHub requieren conexión solo si decides visitarlos.

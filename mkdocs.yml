@@ -3,6 +3,9 @@ site_description: Manual de EviDoc para capturar evidencias y generar reportes.
 repo_url: https://github.com/angel-valdezzz/evidoc
 repo_name: EviDoc
 use_directory_urls: false
+site_dir: evidoc/resources/docs/site
+hooks:
+  - scripts/offline_docs.py
 
 theme:
   name: material

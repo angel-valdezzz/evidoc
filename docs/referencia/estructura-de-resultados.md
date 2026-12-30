@@ -13,7 +13,7 @@ results/
 
 Tras `evidoc merge`, el directorio final contiene `merged-results.json`. Cada entrada apunta a un `result.json` de las carpetas originales; estas deben seguir disponibles. `build` acepta tanto este índice como la estructura normal mostrada arriba.
 
-Los archivos registrados mediante `Attach File` tienen `external: true` y `path` absoluto. EviDoc no los copia. El nombre completo `test_case.full_name` identifica el mismo caso entre ejecuciones y puede faltar en resultados de versiones anteriores, que se comparan por nombre. `generated_at` permite elegir el resultado completo más reciente para ese identificador lógico. Un `test_id` sigue identificando un intento individual y los intentos previos no se eliminan.
+Los archivos registrados mediante `Attach File` tienen `external: true` y `path` absoluto. EviDoc no los copia. El nombre completo `test_case.full_name` identifica el mismo caso entre ejecuciones y puede faltar en resultados de versiones anteriores, que se comparan por nombre. Si un nombre corto antiguo coincide con un único nombre completo moderno, se considera el mismo caso; si hay varias coincidencias, se conservan separados. `generated_at` permite elegir el resultado completo más reciente para ese identificador lógico. Un `test_id` sigue identificando un intento individual y los intentos previos no se eliminan.
 
 ## Contrato JSON
 
