@@ -85,6 +85,7 @@
           "type": "string",
           "minLength": 1
         },
+        "full_name": {"type": "string", "minLength": 1},
         "status": {
           "$ref": "#/$defs/status"
         },
@@ -98,6 +99,10 @@
         "requirement": {
           "type": ["string", "null"]
         },
+        "project": {"type": ["string", "null"]},
+        "environment": {"type": ["string", "null"]},
+        "brand": {"type": ["string", "null"]},
+        "defect": {"type": ["string", "null"]},
         "tags": {
           "type": "array",
           "items": {
@@ -137,7 +142,11 @@
     },
     "artifact": {
       "type": "object",
-      "required": ["id", "type", "path"],
+      "required": ["id", "type"],
+      "anyOf": [
+        {"required": ["path"], "properties": {"path": {"type": "string"}}},
+        {"required": ["data"], "properties": {"data": {"type": "string"}}}
+      ],
       "additionalProperties": false,
       "properties": {
         "id": {
@@ -147,15 +156,19 @@
           "$ref": "#/$defs/artifact_type"
         },
         "path": {
-          "type": "string",
+          "type": ["string", "null"],
           "minLength": 1
         },
+        "data": {"type": ["string", "null"], "minLength": 1},
+        "capture": {"type": ["string", "null"], "enum": ["page", "element", "desktop", null]},
+        "orientation": {"type": ["string", "null"], "enum": ["horizontal", "vertical", null]},
         "title": {
           "type": ["string", "null"]
         },
         "description": {
           "type": ["string", "null"]
-        }
+        },
+        "external": {"type": "boolean"}
       }
     }
   }

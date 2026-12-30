@@ -1,51 +1,25 @@
-# Configuracion basica
+# Configuración básica
 
-## Archivos soportados
-
-Evidoc autodetecta estos nombres en el directorio actual:
-
-- `evidoc.toml`
-- `evidoc.json`
-
-Si ambos faltan, usa valores por defecto o los sobrescribe con argumentos de CLI/TUI.
-
-## Ejemplo en JSON
-
-```json
-{
-  "source_dir": "./results",
-  "output_dir": "./reports",
-  "format": "docx",
-  "mode": "single",
-  "application": "Portal QA",
-  "requirement": "LOGIN-002"
-}
-```
-
-## Ejemplo en TOML
+Puedes guardar las rutas y formatos habituales en `evidoc.toml` en el directorio desde el que ejecutas las pruebas:
 
 ```toml
-source_dir = "./results"
-output_dir = "./reports"
-format = "pdf"
-mode = "run"
-application = "Portal QA"
-requirement = "LOGIN-002"
+metadata_dir = "output/evidoc/metadata"
+output_dir = "output/evidoc/reports"
+formats = ["pdf", "docx"]
+storage = "file"
+application = "Portal de pruebas"
+project = "Proyecto QA"
+environment = "QA"
+exclude_status = ["SKIP"]
 ```
 
-## Campos validos
+| Clave | Función |
+| --- | --- |
+| `metadata_dir` | Carpeta que comparten el listener y `build`; puedes reutilizarla en posteriores ejecuciones. |
+| `output_dir` | Destino de PDF, DOCX y manifiesto. |
+| `formats` | Formatos que se generan al usar `build`. |
+| `storage` | `file` guarda capturas en disco; `base64` las incluye en el JSON del resultado. |
+| `application`, `project`, `environment` | Información del encabezado del reporte. |
+| `exclude_status` | Estados omitidos de los documentos y del manifiesto. |
 
-| Campo | Tipo | Uso |
-| --- | --- | --- |
-| `source_dir` | `string` | Directorio donde viven los resultados capturados |
-| `output_dir` | `string` | Directorio destino para reportes |
-| `format` | `pdf` o `docx` | Formato final del reporte |
-| `mode` | `run` o `single` | Consolidado o individual |
-| `application` | `string \| null` | Metadato disponible en configuracion |
-| `requirement` | `string \| null` | Metadato disponible en configuracion |
-
-!!! tip "Orden de prioridad"
-    Los valores pasados por CLI/TUI tienen prioridad sobre el archivo de configuracion cuando se proporcionan explicitamente.
-
-!!! note "Alcance actual"
-    `application` y `requirement` existen en el contrato de configuracion, pero la informacion que termina en el reporte sigue dependiendo del resultado capturado por prueba.
+No estás obligado a usar `output/evidoc`: las rutas son configurables. También se admite `evidoc.json`. Un argumento explícito de consola o de Python prevalece sobre el archivo. Para elegir un archivo concreto, usa `--config ruta/evidoc.toml` o `build(config_path="ruta/evidoc.toml")`. El defecto se asigna al construir el reporte con `--defect` o `defects`; no se define durante la ejecución.

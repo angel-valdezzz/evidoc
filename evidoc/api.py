@@ -1,19 +1,31 @@
 from __future__ import annotations
 
+import base64
 import logging
+from collections.abc import Sequence
 from contextvars import ContextVar
 from pathlib import Path
 from typing import Any, TypedDict
+from uuid import uuid4
 
+from evidoc.application.defect_overrides import apply_defects
 from evidoc.application.in_memory_warning_sink import InMemoryWarningSink
+from evidoc.application.merge_results_use_case import MergeResultsUseCase
+from evidoc.application.upload_manifest_use_case import external_files, write_upload_manifest
 from evidoc.application.warning_sink import WarningSink
 from evidoc.domain import run_from_dict
 from evidoc.domain.artifact import Artifact
 from evidoc.domain.artifact_type import ArtifactType
+from evidoc.domain.evidoc_config import EvidocConfig
+from evidoc.domain.report_format import ReportFormat
 from evidoc.domain.status import Status
-from evidoc.infrastructure.bootstrap import project_root
+from evidoc.infrastructure.bootstrap import build_generate_use_case
+from evidoc.infrastructure.capture import screenshot_bytes
+from evidoc.infrastructure.config.repository import SchemaValidatedConfigRepository
 from evidoc.infrastructure.filesystem.filesystem_artifact_storage import FilesystemArtifactStorage
 from evidoc.infrastructure.filesystem.filesystem_result_repository import FilesystemResultRepository
+from evidoc.schema_paths import config_schema_path
+from evidoc.schema_paths import result_schema_path as bundled_result_schema_path
 
 LOGGER = logging.getLogger("evidoc.api")
 
@@ -22,6 +34,12 @@ class ContextOptions(TypedDict):
     root_dir: Path | str
     result_schema_path: Path | None
     warning_sink: WarningSink | None
+    storage: str
+    application: str | None
+    requirement: str | None
+    project: str | None
+    environment: str | None
+    brand: str | None
 
 
 _CURRENT_API: ContextVar[EvidocAPI | None] = ContextVar("EVIDOC_CURRENT_API", default=None)
@@ -37,14 +55,29 @@ class EvidocAPI:
         root_dir: Path | str = Path("./results"),
         result_schema_path: Path | None = None,
         warning_sink: WarningSink | None = None,
+        storage: str = "file",
+        application: str | None = None,
+        requirement: str | None = None,
+        project: str | None = None,
+        environment: str | None = None,
+        brand: str | None = None,
     ) -> None:
-        schema_path = result_schema_path or project_root() / "schemas" / "result.schema.json"
+        if storage not in {"file", "base64"}:
+            raise ValueError("storage must be 'file' or 'base64'")
+        schema_path = result_schema_path or bundled_result_schema_path()
         self._root_dir = Path(root_dir)
         self._result_repository = FilesystemResultRepository(schema_path)
         self._artifact_storage = FilesystemArtifactStorage()
         self._warning_sink = warning_sink or InMemoryWarningSink()
+        self._storage = storage
+        self._application = application
+        self._requirement = requirement
+        self._project = project
+        self._environment = environment
+        self._brand = brand
         self._run_id: str | None = None
         self._current_test_name: str | None = None
+        self._current_test_full_name: str | None = None
         self._current_test_id: str | None = None
         self._steps: list[dict[str, Any]] = []
         self._artifacts: list[Artifact] = []
@@ -62,7 +95,7 @@ class EvidocAPI:
         messages = getattr(self._warning_sink, "messages", [])
         return list(messages)
 
-    def start_test(self, test_name: str) -> str | None:
+    def start_test(self, test_name: str, *, full_name: str | None = None) -> str | None:
         try:
             if self._current_test_id is not None:
                 self._warn("A previous test was still active. Closing it with WARN status.")
@@ -70,9 +103,11 @@ class EvidocAPI:
             self._run_id = self._result_repository.get_or_create_run_id(self._root_dir)
             self._current_test_id = self._generate_test_id()
             self._current_test_name = test_name or "Unnamed test"
+            self._current_test_full_name = full_name
             self._steps = []
             self._artifacts = []
-            self._artifacts_dir().mkdir(parents=True, exist_ok=True)
+            if self._storage == "file":
+                self._artifacts_dir().mkdir(parents=True, exist_ok=True)
             return self._current_test_id
         except Exception as exc:  # pragma: no cover
             self._warn(f"Unable to start test '{test_name}': {exc}")
@@ -91,10 +126,19 @@ class EvidocAPI:
                 "generated_at": self._timestamp(),
                 "test_case": {
                     "name": self._current_test_name,
+                    **(
+                        {"full_name": self._current_test_full_name}
+                        if self._current_test_full_name
+                        else {}
+                    ),
                     "status": safe_status.value,
                     "duration": max(float(duration), 0.0),
-                    "application": None,
-                    "requirement": None,
+                    "application": self._application,
+                    "requirement": self._requirement,
+                    "project": self._project,
+                    "environment": self._environment,
+                    "brand": self._brand,
+                    "defect": None,
                     "tags": [],
                 },
                 "steps": [
@@ -120,6 +164,10 @@ class EvidocAPI:
                         "path": artifact.path,
                         "title": artifact.title,
                         "description": artifact.description,
+                        **({"data": artifact.data} if artifact.data is not None else {}),
+                        **({"capture": artifact.capture} if artifact.capture else {}),
+                        **({"orientation": artifact.orientation} if artifact.orientation else {}),
+                        **({"external": True} if artifact.external else {}),
                     }
                     for artifact in self._artifacts
                 ],
@@ -133,6 +181,7 @@ class EvidocAPI:
             return None
         finally:
             self._current_test_name = None
+            self._current_test_full_name = None
             self._current_test_id = None
             self._steps = []
             self._artifacts = []
@@ -174,6 +223,12 @@ class EvidocAPI:
                 self._warn("No active test context for screenshot capture.")
                 return None
             target = element or driver
+            if self._storage == "base64":
+                return self.capture_image(
+                    screenshot_bytes(target),
+                    title=title or "Screenshot",
+                    description=description,
+                )
             destination = self._artifacts_dir() / f"screenshot-{self._generate_test_id()}.png"
             if hasattr(target, "screenshot"):
                 if target.screenshot(str(destination)) is False:
@@ -193,21 +248,75 @@ class EvidocAPI:
             self._warn(f"Unable to capture screenshot: {exc}")
             return None
 
-    def attach_file(self, path: str | Path, description: str | None = None) -> str | None:
+    def capture_image(
+        self,
+        image: bytes,
+        *,
+        title: str,
+        status: str = "INFO",
+        capture: str = "page",
+        orientation: str | None = None,
+        description: str | None = None,
+    ) -> str | None:
+        """Register PNG bytes independently of the capture adapter."""
         try:
-            source_path = Path(path)
-            if not source_path.exists():
-                self._warn(f"Artifact '{source_path}' does not exist.")
+            if self._current_test_id is None:
+                self._warn("No active test context for image capture.")
                 return None
-            return self._register_artifact(
-                source_path=source_path,
-                artifact_type=ArtifactType.FILE,
-                title=source_path.name,
-                description=description,
+            if not image:
+                raise ValueError("Empty image")
+            if orientation not in {None, "horizontal", "vertical"}:
+                raise ValueError("orientation must be horizontal or vertical")
+            artifact_id = uuid4().hex
+            path: str | None = None
+            data: str | None = None
+            if self._storage == "file":
+                destination = self._artifacts_dir() / f"{artifact_id}.png"
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(image)
+                path = f"artifacts/{destination.name}"
+            else:
+                data = base64.b64encode(image).decode("ascii")
+            self.log_step(title, status)
+            self._artifacts.append(
+                Artifact(
+                    artifact_id,
+                    ArtifactType.IMAGE,
+                    path,
+                    title,
+                    description,
+                    data,
+                    capture,
+                    orientation,
+                )
             )
-        except Exception as exc:  # pragma: no cover
-            self._warn(f"Unable to attach file '{path}': {exc}")
+            self._steps[-1]["artifact_ids"].append(artifact_id)
+            return artifact_id
+        except Exception as exc:
+            self._warn(f"Unable to capture image: {exc}")
             return None
+
+    def attach_file(self, path: str | Path, description: str | None = None) -> str | None:
+        """Record an existing file for the upload manifest without copying it."""
+        if self._current_test_id is None:
+            self._warn(f"No active test context for file '{path}'.")
+            return None
+        source = Path(path).expanduser().resolve()
+        if not source.is_file():
+            self._warn(f"File to attach does not exist: {source}")
+            return None
+        artifact_id = uuid4().hex
+        self._artifacts.append(
+            Artifact(
+                id=artifact_id,
+                type=ArtifactType.FILE,
+                path=str(source),
+                title=source.name,
+                description=description,
+                external=True,
+            )
+        )
+        return artifact_id
 
     def _register_artifact(
         self,
@@ -295,11 +404,23 @@ def configure_context(
     root_dir: Path | str = Path("./results"),
     result_schema_path: Path | None = None,
     warning_sink: WarningSink | None = None,
+    storage: str = "file",
+    application: str | None = None,
+    requirement: str | None = None,
+    project: str | None = None,
+    environment: str | None = None,
+    brand: str | None = None,
 ) -> EvidocAPI:
     options: ContextOptions = {
         "root_dir": Path(root_dir),
         "result_schema_path": result_schema_path,
         "warning_sink": warning_sink,
+        "storage": storage,
+        "application": application,
+        "requirement": requirement,
+        "project": project,
+        "environment": environment,
+        "brand": brand,
     }
     _CURRENT_OPTIONS.set(options)
     api = EvidocAPI(**options)
@@ -321,8 +442,8 @@ def clear_context() -> None:
     _CURRENT_API.set(None)
 
 
-def start_test(test_name: str) -> str | None:
-    return get_current_api().start_test(test_name)
+def start_test(test_name: str, *, full_name: str | None = None) -> str | None:
+    return get_current_api().start_test(test_name, full_name=full_name)
 
 
 def end_test(status: str | Status, duration: float) -> str | None:
@@ -360,5 +481,72 @@ def attach_file(path: str | Path, description: str | None = None) -> str | None:
     return get_current_api().attach_file(path, description)
 
 
-def attach_artifact(path: str | Path, description: str | None = None) -> str | None:
-    return attach_file(path, description)
+def capture_image(
+    image: bytes,
+    *,
+    title: str,
+    status: str = "INFO",
+    capture: str = "page",
+    orientation: str | None = None,
+    description: str | None = None,
+) -> str | None:
+    return get_current_api().capture_image(
+        image,
+        title=title,
+        status=status,
+        capture=capture,
+        orientation=orientation,
+        description=description,
+    )
+
+
+def build(
+    input_dir: str | Path | None = None,
+    output_dir: str | Path | None = None,
+    formats: tuple[str, ...] | list[str] | None = None,
+    config_path: str | Path | None = None,
+    exclude_status: str | list[str] | tuple[str, ...] | None = None,
+    defects: Sequence[str] | None = None,
+) -> list[Path]:
+    """Generate reports from persisted metadata in the current Python process."""
+    settings = SchemaValidatedConfigRepository(config_schema_path()).load(
+        Path(config_path) if config_path else None
+    )
+    source = (
+        input_dir
+        or settings.get("metadata_dir")
+        or settings.get("source_dir")
+        or "output/evidoc/metadata"
+    )
+    destination = output_dir or settings.get("output_dir") or "output/evidoc/reports"
+    selected_formats = formats or settings.get("formats") or [settings.get("format", "pdf")]
+    excluded = exclude_status if exclude_status is not None else settings.get("exclude_status", [])
+    if isinstance(excluded, str):
+        excluded = excluded.split(",")
+    excluded_statuses = {Status(str(value).strip().upper()) for value in excluded}
+    _, generate = build_generate_use_case()
+    selected = apply_defects(generate.select(Path(source), excluded_statuses), defects or ())
+    external_files(selected)
+    reports = [
+        path
+        for fmt in selected_formats
+        for path in generate.execute(
+            EvidocConfig(
+                source_dir=Path(source),
+                output_dir=Path(destination),
+                format=ReportFormat(fmt.lower()),
+            ),
+            selected,
+        )
+    ]
+    if Path(source).exists():
+        write_upload_manifest(Path(destination), selected, reports)
+    return reports
+
+
+def merge(input_dirs: Sequence[str | Path], output_dir: str | Path) -> Path:
+    """Select the last complete attempt of each case without copying its images."""
+    repository = FilesystemResultRepository(bundled_result_schema_path())
+    return MergeResultsUseCase(repository).execute(
+        [Path(directory) for directory in input_dirs], Path(output_dir)
+    )

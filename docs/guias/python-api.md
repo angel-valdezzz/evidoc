@@ -1,53 +1,45 @@
-# Python API
+# API Python
 
-## Cuando usarla
-
-La API es la opcion correcta si quieres integrar Evidoc dentro de una automatizacion Python o dentro de una herramienta interna.
-
-## Ciclo minimo
+## Construir reportes
 
 ```python
-from evidoc import api
+from evidoc import build
 
-api.configure_context(root_dir="./results")
-api.start_test("Checkout happy path")
-api.log_step("Open checkout", "PASS")
-api.log_info("Checkout page loaded")
-api.attach_file("./examples/sample_attachment.txt", "Datos usados en la prueba")
-api.end_test("PASS", 2.84)
+reports = build(
+    input_dir="output/evidoc/metadata",
+    output_dir="output/evidoc/reports",
+    formats=["pdf", "docx"],
+    exclude_status=["FAIL", "SKIP"],
+    defects=["TC036=BUG-123"],
+)
 ```
 
-## Operaciones disponibles
+`build()` devuelve una lista de rutas `Path` y crea `upload-manifest.json` en `output_dir`. `exclude_status` acepta un estado (`"FAIL"`) o una lista; el filtro afecta tanto a los documentos como al manifiesto. `defects` acepta claves repetidas con las mismas reglas que `--defect`: sin nombre solo si queda un caso seleccionado; con varios casos, `Nombre del caso=BUG-123`.
 
-| Operacion | Efecto |
-| --- | --- |
-| `configure_context(...)` | Define `root_dir` y esquema |
-| `start_test(name)` | Abre contexto de prueba |
-| `log_step(title, status)` | Registra un paso |
-| `log_info`, `log_warning`, `log_error` | Agrega logs al paso actual |
-| `capture_screenshot(driver, ...)` | Captura imagen desde un driver compatible |
-| `attach_file(path, description)` | Adjunta un archivo existente |
-| `end_test(status, duration)` | Cierra y persiste la prueba |
-| `clear_context()` | Limpia el contexto actual |
-
-## Ejemplo con screenshots
+## Combinar resultados (opcional)
 
 ```python
-from pathlib import Path
-from evidoc import api
+from evidoc import build, merge
 
-class DemoDriver:
-    def screenshot(self, path: str) -> bool:
-        Path(path).write_bytes(b"png")
-        return True
-
-api.configure_context(root_dir="./results")
-api.start_test("Login valid user")
-api.log_step("Open login page", "PASS")
-api.capture_screenshot(DemoDriver(), title="Login page", description="Estado inicial")
-api.log_info("Form rendered correctly")
-api.end_test("PASS", 1.12)
+index = merge(
+    ["output/primera/metadata", "output/segunda/metadata"],
+    "output/final/metadata",
+)
+reports = build(input_dir=index.parent, output_dir="output/final/reports")
 ```
 
-!!! warning "Regla de contexto"
-    Si llamas `log_step`, `log_info` o `capture_screenshot` sin una prueba activa, Evidoc no rompe la ejecucion, pero emitira advertencias y no persistira esa evidencia de la forma esperada.
+`merge()` devuelve la ruta de `merged-results.json`. Selecciona el último resultado completo para cada caso y mantiene referencias a los archivos de las ejecuciones originales. Si reutilizas la misma carpeta de metadatos, incluso después de varias ejecuciones, usa `build()` directamente: escoge el último resultado completo de cada caso. El filtro se aplica después.
+
+## Captura desde Python
+
+```python
+from evidoc.api import EvidocAPI
+
+api = EvidocAPI(root_dir="output/evidoc/metadata")
+api.start_test("TC036", full_name="Solicitud.TC036")
+api.capture_image(png_bytes, title="Solicitud registrada", description="Folio visible")
+api.attach_file("output/descargas/caratula.pdf", "Carátula de la póliza")
+api.end_test("PASS", 12.5)
+```
+
+`capture_image` recibe bytes PNG. `attach_file` registra la ruta absoluta de un archivo existente para el manifiesto, sin copiarlo. `full_name` permite identificar el mismo caso entre ejecuciones; el listener de Robot Framework lo obtiene automáticamente. Los defectos se proporcionan después, al llamar a `build()`.

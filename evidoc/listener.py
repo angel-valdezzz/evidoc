@@ -10,11 +10,16 @@ from __future__ import annotations
 
 import logging
 from contextvars import ContextVar
+from pathlib import Path
 from time import perf_counter
 from typing import Any
 
+from robot.libraries.BuiltIn import BuiltIn
+
 from evidoc import api
 from evidoc.domain.enums import Status
+from evidoc.infrastructure.config.repository import SchemaValidatedConfigRepository
+from evidoc.schema_paths import config_schema_path
 
 LOGGER = logging.getLogger("evidoc.listener")
 ROBOT_LISTENER_API_VERSION = 3
@@ -23,7 +28,30 @@ ROBOT_LISTENER_API_VERSION = 3
 class Listener:
     """Listener API v3 implementation used by Robot Framework."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        root_dir: str | None = None,
+        storage: str | None = None,
+        application: str | None = None,
+        requirement: str | None = None,
+        project: str | None = None,
+        environment: str | None = None,
+        brand: str | None = None,
+        config_path: str | None = None,
+    ) -> None:
+        settings = SchemaValidatedConfigRepository(config_schema_path()).load(
+            Path(config_path) if config_path else None
+        )
+        selected_storage = storage or settings.get("storage", "file")
+        if selected_storage not in {"file", "base64"}:
+            raise ValueError("storage must be 'file' or 'base64'")
+        self.root_dir = root_dir or settings.get("metadata_dir")
+        self.storage = selected_storage
+        self.application = application or settings.get("application")
+        self.requirement = requirement or settings.get("requirement")
+        self.project = project or settings.get("project")
+        self.environment = environment or settings.get("environment")
+        self.brand = brand or settings.get("brand")
         self._test_started_at: ContextVar[float | None] = ContextVar(
             "EVIDOC_LISTENER_TEST_STARTED_AT",
             default=None,
@@ -31,7 +59,31 @@ class Listener:
 
     def start_test(self, data: Any, result: Any) -> None:
         try:
-            api.start_test(getattr(data, "name", "Unnamed test"))
+            try:
+                output_dir = BuiltIn().get_variable_value("${OUTPUT DIR}", ".")
+            except Exception:  # RobotNotRunningError outside Robot execution
+                output_dir = None
+            if output_dir is not None or self.root_dir is not None:
+                metadata = (
+                    Path(self.root_dir)
+                    if self.root_dir
+                    else Path(output_dir) / "evidoc" / "metadata"
+                )
+                api.configure_context(
+                    root_dir=metadata,
+                    storage=self.storage,
+                    application=self.application,
+                    requirement=self.requirement,
+                    project=self.project,
+                    environment=self.environment,
+                    brand=self.brand,
+                )
+            name = getattr(data, "name", "Unnamed test")
+            full_name = getattr(data, "longname", None)
+            if full_name is None:
+                api.start_test(name)
+            else:
+                api.start_test(name, full_name=full_name)
             self._test_started_at.set(perf_counter())
         except Exception as exc:  # pragma: no cover
             LOGGER.warning("Unable to start Evidoc test context: %s", exc)

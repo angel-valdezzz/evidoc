@@ -2,8 +2,9 @@
 
 from evidoc.api import (
     EvidocAPI,
-    attach_artifact,
     attach_file,
+    build,
+    capture_image,
     capture_screenshot,
     clear_context,
     configure_context,
@@ -13,14 +14,16 @@ from evidoc.api import (
     log_info,
     log_step,
     log_warning,
+    merge,
     start_test,
 )
 
 __all__ = [
     "EvidocAPI",
     "__version__",
-    "attach_artifact",
     "attach_file",
+    "build",
+    "capture_image",
     "capture_screenshot",
     "clear_context",
     "configure_context",
@@ -30,6 +33,7 @@ __all__ = [
     "log_info",
     "log_step",
     "log_warning",
+    "merge",
     "start_test",
 ]
 

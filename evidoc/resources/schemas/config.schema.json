@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EvidocConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "source_dir": { "type": "string" },
+    "metadata_dir": { "type": "string" },
+    "output_dir": { "type": "string" },
+    "format": { "type": "string", "enum": ["pdf", "docx"] },
+    "formats": { "type": "array", "items": {"type": "string", "enum": ["pdf", "docx"]}, "minItems": 1, "uniqueItems": true },
+    "exclude_status": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+    "application": { "type": ["string", "null"] },
+    "requirement": { "type": ["string", "null"] },
+    "project": { "type": ["string", "null"] },
+    "environment": { "type": ["string", "null"] },
+    "brand": { "type": ["string", "null"] },
+    "storage": { "type": "string", "enum": ["file", "base64"] }
+  }
+}

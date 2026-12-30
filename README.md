@@ -1,136 +1,92 @@
-# Evidoc
+# EviDoc
 
-Evidoc almacena evidencia de pruebas estructurada en disco y después genera reportes en PDF o DOCX.
+EviDoc registra evidencias de casos de prueba y genera un PDF o DOCX **por caso**. Funciona con Robot Framework y con scripts Python. Las capturas se guardan durante la ejecución; `build` crea los documentos y `upload-manifest.json` después.
 
-## Instalacion
+## Instalación
 
-```bash
-poetry install
-```
-
-## Manual de usuario
-
-Haz el build local del manual tecnico para usuarios finales:
+En el proyecto de pruebas, coloca el archivo wheel de EviDoc en `assets/` e instálalo en el entorno Poetry (ajusta la versión al nombre recibido):
 
 ```bash
-poetry install --with docs
-poetry run mkdocs build
-poetry run evidoc docs manual
+poetry add ./assets/evidoc-0.1.0-py3-none-any.whl
+poetry run evidoc --help
 ```
 
-`evidoc docs manual` abre el sitio offline de MkDocs incluido en el paquete instalado. El sitio estatico se almacena en `evidoc/resources/docs/site` para poder distribuirlo dentro del `wheel` generado.
+Para capturas del navegador, instala también `robotframework-seleniumlibrary` en ese entorno. El listener y la biblioteca deben ejecutarse con el mismo Poetry.
 
-## Tests
+## Primer reporte con Robot Framework
 
-La suite de tests se divide en dos capas:
-
-- Unit tests en `tests/unit` para reglas de dominio, servicios de runtime y la capa de API agnostica al framework.
-- Acceptance tests en `tests/acceptance` usando escenarios estilo Gherkin/Cucumber ejecutados con `pytest-bdd`.
-
-Instala las dependencias de testing:
-
-```bash
-poetry install --with test,acceptance
-```
-
-Ejecuta la suite unitaria:
-
-```bash
-poetry run pytest tests/unit -m unit
-```
-
-Ejecuta la suite de acceptance:
-
-```bash
-poetry run pytest tests/acceptance -m acceptance
-```
-
-Ejecuta todo con coverage:
-
-```bash
-poetry run pytest --cov=evidoc
-```
-
-## Calidad de codigo
-
-El proyecto ahora incluye un stack de analisis estatico para calidad y arquitectura:
-
-- `ruff` para lint, formato y ordenamiento de imports.
-- `mypy` para chequeo de tipos.
-- `import-linter` para validar reglas de dependencia entre capas.
-
-Instala el entorno completo de calidad:
-
-```bash
-poetry install --with dev,test,acceptance,docs
-```
-
-Comandos principales:
-
-```bash
-poetry run ruff check .
-poetry run ruff format .
-poetry run mypy evidoc tests scripts
-poetry run lint-imports
-```
-
-Ejecuta todo lo relacionado con calidad en una sola corrida:
-
-```bash
-poetry run ruff check . && poetry run mypy evidoc tests scripts && poetry run lint-imports && poetry run pytest tests/unit -m unit && poetry run pytest tests/acceptance -m acceptance
-```
-
-## VS Code
-
-El repositorio incluye configuracion lista para trabajar desde VS Code:
-
-- formato al guardar con Ruff
-- autofix y organize imports al guardar
-- diagnosticos de `mypy`
-- tareas para `ruff`, `mypy`, `import-linter` y un agregado `Quality: all`
-- compatibilidad con `Error Lens` para mostrar errores inline
-
-Archivos relevantes:
-
-- `.vscode/settings.json`
-- `.vscode/tasks.json`
-- `.vscode/extensions.json`
-- `scripts/vscode_import_lint.py`
-
-Para ver tambien violaciones de arquitectura dentro de VS Code y `Error Lens`, ejecuta la tarea `Import Linter: VSCode diagnostics`. `import-linter` sigue siendo la validacion oficial de arquitectura, y ese script adicional existe solo para traducir esas reglas a diagnosticos por archivo y linea dentro del editor.
-
-## Generar reportes
-
-```bash
-poetry run evidoc generate --source_dir ./results --output_dir ./reports --mode run --format pdf
-poetry run evidoc generate --source_dir ./results --output_dir ./reports --mode single --format docx
-```
-
-## Robot Framework
-
-```bash
-robot --listener evidoc.listener --pythonpath . path/to/tests.robot
-```
-
-Import the keyword library from Robot:
-Importa la libreria de keywords desde Robot:
-
-```robot
+```robotframework
 *** Settings ***
-Library    evidoc.robot
-```
-
-Ejemplo minimo:
-
-```robot
-*** Settings ***
+Library    SeleniumLibrary
 Library    evidoc.robot
 
 *** Test Cases ***
-Capture Evidence
-    Log Step    Open checkout    PASS
-    Log Info    Navigated to checkout
-    Attach Artifact    ${CURDIR}${/}sample.txt    Input data
+Registrar solicitud
+    Open Browser    https://example.test    chrome
+    Capture Page Evidence    Solicitud registrada    INFO    description=Se muestra el folio asignado
+    Attach File    ${OUTPUT DIR}${/}caratula.pdf    description=Carátula descargada
+    Close Browser
 ```
 
-Un ejemplo ejecutable end-to-end con un driver demo para screenshots se encuentra en `examples/robot/evidoc_example.robot`.
+`Attach File` se usa cuando el archivo ya existe; apunta a su ruta original y lo agrega al manifiesto. No lo copia ni lo incrusta en los documentos.
+
+```bash
+poetry run robot --outputdir output --listener evidoc.listener tests/
+poetry run evidoc build --input-dir output/evidoc/metadata --output-dir output/evidoc/reports --formats pdf,docx
+```
+
+La segunda orden produce `Nombre_del_caso.pdf`, `Nombre_del_caso.docx` y `upload-manifest.json`. Si solo necesitas PDF, usa `--formats pdf`. El manifiesto contiene una lista `tests`; cada entrada tiene `name` y `files` con rutas absolutas a documentos y archivos registrados. Si reutilizas la misma carpeta de metadatos para varias ejecuciones también basta `build`: selecciona el último resultado completo de cada caso y actualiza los documentos correspondientes. Los intentos anteriores permanecen en disco.
+
+## Defectos y selección de casos
+
+Asigna el defecto al construir los documentos, una vez que tengas su clave en Jira:
+
+```bash
+# Solo cuando build selecciona un caso:
+poetry run evidoc build --input-dir output/evidoc/metadata --defect BUG-123
+
+# Si build selecciona varios casos, especifica el nombre del caso:
+poetry run evidoc build --input-dir output/evidoc/metadata --defect 'TC036=BUG-123' --defect 'TC037=BUG-456'
+```
+
+Repite `--defect 'TC036=BUG-789'` para asignar dos claves a un mismo caso. El nombre debe coincidir con `${TEST NAME}` de Robot, o con el nombre completo único de la prueba. Un defecto sin nombre se rechaza cuando hay más de un caso seleccionado. `--exclude-status FAIL,SKIP` retira esos casos de los reportes y del manifiesto antes de asignar defectos. Los metadatos originales no cambian.
+
+Si tienes resultados en **carpetas de metadatos diferentes**, usa `merge` antes de `build`:
+
+```bash
+poetry run evidoc merge --input-dir output/primera/metadata --input-dir output/segunda/metadata --output-dir output/final/metadata
+poetry run evidoc build --input-dir output/final/metadata --output-dir output/final/reports --exclude-status FAIL,SKIP
+```
+
+`merge` es opcional y acepta carpetas de entrada en orden cronológico. Su índice mantiene referencias a los archivos originales: conserva esas carpetas hasta finalizar la generación y la carga.
+
+## API Python y configuración
+
+```python
+from evidoc import build, merge
+
+reports = build(
+    input_dir="output/evidoc/metadata",
+    output_dir="output/evidoc/reports",
+    formats=["pdf", "docx"],
+    defects=["TC036=BUG-123"],
+)
+```
+
+`build()` devuelve una lista de rutas `Path`. Puedes fijar los valores habituales en `evidoc.toml`; los argumentos del comando o de Python tienen prioridad:
+
+```toml
+metadata_dir = "output/evidoc/metadata"
+output_dir = "output/evidoc/reports"
+formats = ["pdf", "docx"]
+storage = "file"
+```
+
+Para consultar la guía instalada sin conexión:
+
+```bash
+poetry run evidoc docs manual
+poetry run evidoc docs library
+```
+
+Consulta el [manual de usuario](docs/index.md) para las keywords, opciones de consola, rutas de salida y ejemplos de Python. Para desarrollar EviDoc en este repositorio: `poetry install --with dev,test,acceptance,docs` y `poetry run pytest`.

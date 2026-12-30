@@ -51,10 +51,15 @@ class Run:
             "generated_at": self.generated_at,
             "test_case": {
                 "name": self.test_case.name,
+                **({"full_name": self.test_case.full_name} if self.test_case.full_name else {}),
                 "status": self.test_case.status.value,
                 "duration": self.test_case.duration,
                 "application": self.test_case.application,
                 "requirement": self.test_case.requirement,
+                "project": self.test_case.project,
+                "environment": self.test_case.environment,
+                "brand": self.test_case.brand,
+                "defect": self.test_case.defect,
                 "tags": list(self.test_case.tags),
             },
             "steps": [
@@ -80,6 +85,14 @@ class Run:
                     "path": artifact.path,
                     "title": artifact.title,
                     "description": artifact.description,
+                    **({"data": artifact.data} if artifact.data is not None else {}),
+                    **({"capture": artifact.capture} if artifact.capture is not None else {}),
+                    **(
+                        {"orientation": artifact.orientation}
+                        if artifact.orientation is not None
+                        else {}
+                    ),
+                    **({"external": True} if artifact.external else {}),
                 }
                 for artifact in self.artifacts
             ],

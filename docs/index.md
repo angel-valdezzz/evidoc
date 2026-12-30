@@ -1,83 +1,110 @@
-# Manual tecnico de usuario
+---
+hide:
+  - toc
+---
 
-<div class="hero">
-  <div>
-    <h1>Evidoc transforma la ejecucion de pruebas en evidencia estructurada y en reportes que se pueden leer, compartir y auditar.</h1>
-    <p class="hero-copy">
-      Este manual esta orientado a usuarios finales tecnicos: testers funcionales, testers de automatizacion,
-      desarrolladores y cualquier perfil que necesite registrar pasos, conservar artefactos, entender el resultado
-      almacenado en disco y convertirlo en reportes PDF o DOCX con una narrativa clara.
-    </p>
-    <div class="hero-actions">
-      <a class="md-button md-button--primary" href="primeros-pasos/instalacion.html">Empezar instalacion</a>
-      <a class="md-button" href="guias/index.html">Ir a las guias tecnicas</a>
-    </div>
-  </div>
-  <a href="assets/images/evidoc-flow.svg">
-    <img src="assets/images/evidoc-flow.svg" alt="Flujo operativo de Evidoc">
-  </a>
+# Manual de EviDoc
+
+<div class="evidoc-hero" markdown>
+
+<div markdown>
+
+<span class="evidoc-kicker">DOCUMENTACIÓN · EVIDENCIAS QA</span>
+
+## De una prueba a un entregable
+
+Captura lo que sucede durante tus pruebas y genera evidencias PDF o Word, sin volver a ejecutar el caso.
+
+[Empezar con Robot Framework :material-arrow-right:](primeros-pasos/evidencia-robot.md){ .md-button .md-button--primary }
+[Ver comandos](guias/cli.md){ .md-button }
+
 </div>
 
-???+ abstract "Que resuelve Evidoc"
-    Evidoc ordena un problema que normalmente termina disperso entre screenshots sueltos, notas manuales y logs sin contexto:
+<div class="evidoc-flow" markdown>
 
-    1. **Capturar evidencia estructurada** durante la ejecucion de una prueba.
-    2. **Relacionar esa evidencia con pasos y mensajes** para que la historia de la ejecucion sea entendible.
-    3. **Convertir el resultado en un entregable** legible por QA, desarrollo y auditable por terceros.
+**:material-robot-outline: Ejecuta**  
+Robot Framework o Python
 
-    Esa separacion permite cambiar la forma de ejecucion sin perder consistencia en la salida ni en la trazabilidad del resultado.
+:material-arrow-down:
+
+**:material-database-outline: Registra**  
+Pasos, capturas y archivos
+
+:material-arrow-down:
+
+**:material-file-document-check-outline: Construye**  
+PDF, Word y manifiesto
+
+</div>
+
+</div>
+
+## ¿Qué necesitas hacer?
 
 <div class="grid cards" markdown>
 
-- :material-compass-outline:{ .lg .middle } __Entender antes de ejecutar__
+-   :material-rocket-launch-outline:{ .lg .middle } **Instalar EviDoc**
 
     ---
 
-    Revisa el [panorama funcional](panorama/index.md) para entender conceptos, perfiles y el modelo operativo completo.
+    Prepara tu proyecto Poetry e instala el wheel. 
 
-- :material-rocket-launch-outline:{ .lg .middle } __Levantar el flujo minimo__
+    [Ir a instalación :material-arrow-right:](primeros-pasos/instalacion.md)
 
-    ---
-
-    Sigue [primeros pasos](primeros-pasos/index.md) si necesitas instalar, configurar y producir tu primer reporte rapido.
-
-- :material-console-line:{ .lg .middle } __Elegir interfaz__
+-   :material-camera-outline:{ .lg .middle } **Capturar evidencia**
 
     ---
 
-    La seccion [guias tecnicas](guias/index.md) cubre CLI, TUI, Python API y Robot Framework con ejemplos completos.
+    Registra páginas, elementos, escritorio, pasos y adjuntos desde Robot.
 
-- :material-book-open-page-variant-outline:{ .lg .middle } __Consultar la referencia__
+    [Ver ejemplos de keywords :material-arrow-right:](guias/robot-framework.md)
+
+-   :material-file-pdf-box:{ .lg .middle } **Construir reportes**
 
     ---
 
-    Usa [referencia](referencia/index.md) para revisar esquemas, comandos, keywords, estados y convenciones exactas.
+    Genera documentos por caso; selecciona formatos, estados y defectos.
+
+    [Guía de build :material-arrow-right:](guias/cli.md#build-documentos-y-manifiesto)
+
+-   :material-refresh:{ .lg .middle } **Reejecutar casos**
+
+    ---
+
+    Usa la misma carpeta de metadatos y recupera los últimos resultados.
+
+    [Reejecutar sin duplicados :material-arrow-right:](guias/reportes-y-salidas.md#reejecutar-en-la-misma-carpeta)
+
+-   :material-code-braces:{ .lg .middle } **Integrar desde Python**
+
+    ---
+
+    Captura resultados y crea reportes con la API pública.
+
+    [Consultar API Python :material-arrow-right:](guias/python-api.md)
+
+-   :material-tune-variant:{ .lg .middle } **Configurar mi proyecto**
+
+    ---
+
+    Define carpetas, formatos, almacenamiento y encabezados.
+
+    [Configurar EviDoc :material-arrow-right:](primeros-pasos/configuracion-basica.md)
 
 </div>
 
-## Rutas rapidas por perfil
+## Ruta rápida
 
-=== "Tester funcional"
+<div class="evidoc-steps" markdown>
 
-    Empieza en [Recorrido guiado](primeros-pasos/recorrido-guiado.md), luego pasa a [TUI](guias/tui.md) y termina con [Reportes y salidas](guias/reportes-y-salidas.md).
+1. **Instala** el wheel en el entorno de tus pruebas.
+2. **Captura** evidencia con el listener y las keywords.
+3. **Construye** el PDF, DOCX y manifiesto.
+4. **Consulta** los archivos en tu carpeta de reportes.
 
-=== "Tester de automatizacion"
+</div>
 
-    Prioriza [Robot Framework](guias/robot-framework.md), [CLI](guias/cli.md) y [Estructura de resultados](referencia/estructura-de-resultados.md).
+!!! tip "¿Algo no funciona?"
+    Consulta [Solución de problemas](operacion/troubleshooting.md) para localizar problemas de rutas, capturas, archivos externos y reejecuciones.
 
-=== "Desarrollador"
-
-    Empieza por [Modelo operativo](panorama/modelo-operativo.md), sigue con [Python API](guias/python-api.md) y valida contratos en [Referencia](referencia/index.md).
-
-=== "Lider QA / auditoria tecnica"
-
-    Ve primero a [Que es Evidoc](panorama/que-es-evidoc.md), despues [Reportes y salidas](guias/reportes-y-salidas.md) y cierra con [Buenas practicas](operacion/buenas-practicas.md).
-
-## Capacidades cubiertas por este manual
-
-- Captura de pasos, logs, screenshots y archivos adjuntos.
-- Generacion de reportes por corrida completa o por prueba individual.
-- Uso desde CLI, interfaz TUI, API Python y Robot Framework.
-- Estructura exacta del resultado almacenado en disco.
-- Configuracion por archivo `evidoc.json` o `evidoc.toml`.
-- Limitaciones operativas, convenciones y troubleshooting.
+[Qué es EviDoc](panorama/que-es-evidoc.md) · [Interfaz de consola](guias/tui.md) · [Referencia técnica](referencia/index.md)
