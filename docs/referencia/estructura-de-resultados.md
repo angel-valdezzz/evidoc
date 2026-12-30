@@ -2,58 +2,78 @@
 
 ## Directorios
 
-```text
-results/
-└── run-<run_id>/
-    └── test-<test_id>/
-        ├── result.json
-        └── artifacts/
-            └── screenshot-....png
-```
+=== "Capturas en disco (file)"
 
-Tras `evidoc merge`, el directorio final contiene `merged-results.json`. Cada entrada apunta a un `result.json` de las carpetas originales; estas deben seguir disponibles. `build` acepta tanto este índice como la estructura normal mostrada arriba.
+    ```text title="metadata/"
+    metadata/
+    └── run-<run_id>/
+        └── test-<test_id>/
+            ├── result.json
+            └── artifacts/
+                └── screenshot-....png
+    ```
 
-Los archivos registrados mediante `Attach File` tienen `external: true` y `path` absoluto. EviDoc no los copia. El nombre completo `test_case.full_name` identifica el mismo caso entre ejecuciones y puede faltar en resultados de versiones anteriores, que se comparan por nombre. Si un nombre corto antiguo coincide con un único nombre completo moderno, se considera el mismo caso; si hay varias coincidencias, se conservan separados. `generated_at` permite elegir el resultado completo más reciente para ese identificador lógico. Un `test_id` sigue identificando un intento individual y los intentos previos no se eliminan.
+=== "Capturas en JSON (base64)"
+
+    ```text title="metadata/"
+    metadata/
+    └── run-<run_id>/
+        └── test-<test_id>/
+            └── result.json
+    ```
+
+    Los bytes PNG codificados se guardan en `artifacts[].data` del resultado.
+
+=== "Índice de merge"
+
+    ```text title="metadata combinada/"
+    metadata/
+    └── merged-results.json
+    ```
+
+    El índice referencia los `result.json` originales; conserva los directorios originales.
+
+=== "Reportes"
+
+    ```text title="reports/"
+    reports/
+    ├── TC036.pdf
+    ├── TC036.docx
+    └── upload-manifest.json
+    ```
+
+## Identificadores de los resultados
+
+| Campo | Significado |
+| --- | --- |
+| `schema_version` | Versión del contrato, actualmente `1.0.0`. |
+| `run_id` | Identificador del conjunto de resultados. |
+| `test_id` | Identificador único de un intento individual. |
+| `generated_at` | Fecha de finalización en UTC. |
+| `test_case.full_name` | Nombre completo (suite y caso) cuando está disponible. |
+
+EviDoc utiliza el nombre completo para identificar el mismo caso entre ejecuciones. Si un resultado antiguo solo tiene nombre corto y coincide con un único nombre completo, se asocia a ese caso. Si hay ambigüedad, se mantienen separados. El último resultado completo se elige por `generated_at`.
 
 ## Contrato JSON
 
-Campos principales:
-
-- `schema_version`
-- `run_id`
-- `test_id`
-- `generated_at`
-- `test_case`
-- `steps`
-- `artifacts`
-
-## Ejemplo de resultado
-
-```json
+```json title="result.json · ejemplo" hl_lines="5-12 18 23-25" linenums="1"
 {
   "schema_version": "1.0.0",
   "run_id": "run_20260411_170300",
   "test_id": "login_valid_user",
   "generated_at": "2026-04-11T23:03:17Z",
   "test_case": {
-    "name": "User can sign in with valid credentials",
+    "name": "Validar acceso",
+    "full_name": "Login.Validar acceso",
     "status": "PASS",
     "duration": 12.481,
-    "application": "Evidence Portal",
-    "requirement": "AUTH-LOGIN-001",
-    "tags": ["smoke", "auth", "ui"]
+    "tags": ["smoke"]
   },
   "steps": [
     {
-      "title": "Open login page",
+      "title": "Abrir inicio de sesión",
       "status": "PASS",
-      "logs": [
-        {
-          "level": "INFO",
-          "message": "Navigated to /login",
-          "timestamp": "2026-04-11T23:03:06Z"
-        }
-      ],
+      "logs": [],
       "artifact_ids": ["art_login_page"]
     }
   ],
@@ -62,19 +82,41 @@ Campos principales:
       "id": "art_login_page",
       "type": "image",
       "path": "artifacts/login-page.png",
-      "title": "Login page before submission",
-      "description": "Initial state of the authentication form."
+      "title": "Inicio de sesión",
+      "description": "Pantalla antes de autenticar"
     }
   ]
 }
 ```
 
-## Cómo leer el modelo
+<div class="evidoc-pipeline" markdown>
 
-| Seccion | Significado |
-| --- | --- |
-| `test_case` | Metadatos globales de la prueba |
-| `steps` | Narrativa secuencial de la ejecucion |
-| `logs` | Mensajes asociados al paso actual |
-| `artifact_ids` | Vinculo entre paso y evidencia adjunta |
-| `artifacts` | Catalogo total de adjuntos |
+<div markdown>
+
+:material-clipboard-text-outline: **test_case**
+
+Nombre, estado, duración y contexto.
+
+</div>
+
+<div markdown>
+
+:material-format-list-checks: **steps**
+
+Pasos, estados, logs e identificadores de artefactos.
+
+</div>
+
+<div markdown>
+
+:material-folder-image: **artifacts**
+
+Capturas y archivos. Cada `id` enlaza elementos del resultado.
+
+</div>
+
+</div>
+
+Los archivos registrados con `Attach File` utilizan `external: true` y una ruta absoluta; el motor no los copia. Las capturas en disco utilizan rutas relativas al resultado, mientras que `base64` almacena el dato directamente.
+
+[Manifiesto y reejecuciones](../guias/reportes-y-salidas.md){ .md-button }

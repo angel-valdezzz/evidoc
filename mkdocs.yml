@@ -4,6 +4,11 @@ repo_url: https://github.com/angel-valdezzz/evidoc
 repo_name: EviDoc
 use_directory_urls: false
 site_dir: evidoc/resources/docs/site
+exclude_docs: |
+  /panorama/arquitectura-tecnica.md
+  /panorama/modelo-operativo.md
+  /panorama/perfiles-de-uso.md
+  /panorama/index.md
 hooks:
   - scripts/offline_docs.py
 
@@ -65,6 +70,7 @@ plugins:
       minify_html: true
 
 markdown_extensions:
+  - abbr
   - admonition
   - attr_list
   - def_list
@@ -74,9 +80,11 @@ markdown_extensions:
   - toc:
       permalink: true
   - pymdownx.details
+  - pymdownx.mark
+  - pymdownx.keys
   - pymdownx.highlight:
       anchor_linenums: true
-      linenums: true
+      linenums: false
       line_spans: __span
       pygments_lang_class: true
   - pymdownx.inlinehilite
@@ -107,31 +115,26 @@ extra_css:
 
 nav:
   - Inicio: index.md
-  - Panorama:
-      - panorama/index.md
-      - Qué es EviDoc: panorama/que-es-evidoc.md
-      - Modelo Operativo: panorama/modelo-operativo.md
-      - Arquitectura técnica: panorama/arquitectura-tecnica.md
-      - Perfiles De Uso: panorama/perfiles-de-uso.md
+  - Qué es EviDoc: panorama/que-es-evidoc.md
   - Primeros pasos:
       - primeros-pasos/index.md
       - Instalación: primeros-pasos/instalacion.md
-      - Recorrido Guiado: primeros-pasos/recorrido-guiado.md
-      - Evidencia Robot: primeros-pasos/evidencia-robot.md
-      - Configuración básica: primeros-pasos/configuracion-basica.md
-  - Guías técnicas:
+      - Recorrido guiado: primeros-pasos/recorrido-guiado.md
+      - Evidencia con Robot: primeros-pasos/evidencia-robot.md
+      - Configuración: primeros-pasos/configuracion-basica.md
+  - Guías de uso:
       - guias/index.md
       - CLI: guias/cli.md
-      - TUI: guias/tui.md
-      - Python API: guias/python-api.md
       - Robot Framework: guias/robot-framework.md
+      - API Python: guias/python-api.md
+      - Interfaz de consola: guias/tui.md
       - Reportes y reejecuciones: guias/reportes-y-salidas.md
   - Referencia:
       - referencia/index.md
-      - Estructura De Resultados: referencia/estructura-de-resultados.md
-      - Comandos Y Keywords: referencia/comandos-y-keywords.md
-      - Estados Y Convenciones: referencia/estados-y-convenciones.md
-  - Operacion:
+      - Estructura de resultados: referencia/estructura-de-resultados.md
+      - Comandos y keywords: referencia/comandos-y-keywords.md
+      - Estados y convenciones: referencia/estados-y-convenciones.md
+  - Ayuda:
       - operacion/index.md
-      - Buenas Practicas: operacion/buenas-practicas.md
+      - Buenas prácticas: operacion/buenas-practicas.md
       - Solución de problemas: operacion/troubleshooting.md

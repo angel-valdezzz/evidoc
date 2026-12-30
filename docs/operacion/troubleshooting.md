@@ -1,25 +1,37 @@
 # Solución de problemas
 
-## No se genera ningún reporte
+Selecciona el problema que observas para revisar sus causas.
 
-Comprueba que `--input-dir` apunta a la carpeta `metadata` con los `result.json`, o a la carpeta final con `merged-results.json`. Si usaste `--exclude-status`, comprueba que no se filtraron todos los casos. Un `build` sin `merge` funciona con cualquier carpeta de metadatos reutilizada, sin importar cuántas veces se hayan ejecutado los mismos casos.
+??? failure "No se genera ningún reporte"
+    - Comprueba que `--input-dir` apunta a la carpeta que contiene los `result.json` o el índice `merged-results.json`.
+    - Verifica que el filtro `--exclude-status` no haya excluido todos los casos.
+    - Confirma que el listener se ejecutó y terminó cada prueba.
 
-## Falta una captura
+    ```bash title="Comprobar opciones"
+    poetry run evidoc build --help
+    ```
 
-Usa `Capture Page Evidence`, `Capture Element Evidence` o `Capture Desktop Evidence` con el listener `--listener evidoc.listener`. En las keywords actuales, el estado se pasa como argumento posicional (`INFO`, `WARN` o `FAIL`); `description=` agrega texto bajo la imagen. Consulta los argumentos en `poetry run evidoc docs library`.
+??? warning "Falta una captura"
+    - Para página y elemento, confirma que SeleniumLibrary tiene un navegador activo.
+    - Para escritorio, utiliza una sesión gráfica activa.
+    - Importa `evidoc.robot` y ejecuta Robot con `--listener evidoc.listener`.
+    - Revisa las advertencias de captura.
 
-## Falta un archivo en el manifiesto
+    [Consulta las keywords](../guias/robot-framework.md).
 
-Regístralo con `Attach File    ${ruta}` dentro del caso de prueba. El archivo debe existir cuando se llama a la keyword y seguir existiendo al ejecutar `build`. EviDoc informa el caso y la ruta si encuentra una referencia rota.
+??? warning "Falta un archivo en el manifiesto"
+    Registra el archivo con `Attach File` cuando ya exista. Debe permanecer en la misma ruta hasta construir el manifiesto y completar su uso. EviDoc comprueba que las referencias externas de los casos seleccionados existan al generar.
 
-## Repetí un caso en la misma carpeta
+??? question "Repetí un caso, ¿debo usar merge?"
+    No si ambas ejecuciones usan la misma carpeta de metadatos. Ejecuta `build` otra vez; seleccionará el último resultado completo por caso y conservará los no reejecutados. Si el último estado está excluido, ese caso no aparecerá en el manifiesto aunque quede un documento anterior en disco.
 
-No crees una carpeta nueva manualmente. Conserva tu configuración, vuelve a ejecutar el caso y repite `build`. El motor selecciona la última evidencia completa por caso. Si el último estado quedó excluido, el caso no aparece en el nuevo manifiesto; un reporte antiguo puede seguir físicamente en el destino.
+??? failure "Moví las carpetas después de merge"
+    El índice no copia los resultados ni sus capturas. Restaura las rutas originales o reconstruye el índice con las nuevas carpetas antes de volver a generar.
 
-## Ya no están las carpetas originales tras `merge`
+??? failure "Dos pruebas generan el mismo nombre de archivo"
+    EviDoc se detiene para evitar sobrescribir la evidencia de otra prueba. Diferencia los nombres cortos de los casos que comparten destino. En Windows, considera también la longitud de las rutas.
 
-El índice `merged-results.json` apunta a los `result.json` originales y sus imágenes. Mantén las carpetas de cada ejecución disponibles durante `build`; `merge` no duplica esos archivos.
+??? question "No abre la referencia de keywords"
+    Abre [el catálogo de keywords](../robot-library.html) desde aquí o ejecuta `poetry run evidoc docs library` en el entorno instalado.
 
-## Dos casos generan el mismo nombre de reporte
-
-EviDoc detiene `build` para evitar sobrescribir un archivo. Diferencia los nombres de los casos que comparten carpeta de salida. En Windows, considera también la longitud total de la ruta del proyecto y del nombre del caso.
+[Volver al recorrido guiado](../primeros-pasos/recorrido-guiado.md){ .md-button }

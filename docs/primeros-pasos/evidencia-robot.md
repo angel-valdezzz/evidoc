@@ -1,10 +1,10 @@
-# Registrar evidencia desde Robot Framework
+# Registrar evidencia con Robot Framework
 
-## 1. Prepara el entorno
+## 1. Integra la biblioteca y el listener
 
-[Instala el wheel de EviDoc](instalacion.md) en tu proyecto Poetry. Para capturas del navegador, instala SeleniumLibrary en el mismo entorno. Importa ambas bibliotecas en tu archivo `.robot` o en un recurso:
+La librería proporciona las keywords. El listener abre el contexto de cada caso de prueba y guarda los resultados al terminar.
 
-```robotframework
+```robotframework title="tests/solicitud.robot" hl_lines="3 8-9 11" linenums="1"
 *** Settings ***
 Library    SeleniumLibrary
 Library    evidoc.robot
@@ -12,42 +12,84 @@ Library    evidoc.robot
 *** Test Cases ***
 Registrar solicitud
     Open Browser    https://example.test    chrome
-    Capture Page Evidence    Formulario abierto    INFO    description=El formulario está disponible
-    Capture Element Evidence    css:#panel-titular    Datos del titular    INFO    description=Se muestran los datos ingresados
-    Close Browser
+    Capture Page Evidence    Solicitud abierta    INFO
+    Capture Element Evidence    css:#panel-titular    Datos del titular
+    ...    INFO    description=Datos ingresados
+    Log Step    Validar solicitud    PASS
+    [Teardown]    Close Browser
 ```
 
-`title` es el encabezado breve; `description=` muestra información adicional debajo de la captura. El segundo argumento posicional es `status` (`INFO`, `WARN`, `FAIL` o `PASS`). También puedes usar `Capture Desktop Evidence` para capturar una aplicación de escritorio. Para registrar un paso sin imagen utiliza `Log Step    Validación terminada    PASS`.
+Este ejemplo ilustra una aplicación de prueba: sustituye la URL y el localizador, y asegúrate de que el navegador esté abierto.
 
-## 2. Ejecuta y construye los documentos
+## 2. Elige qué quieres capturar
 
-```bash
+=== ":material-monitor-screenshot: Página"
+
+    ```robotframework title="Captura de página"
+    Capture Page Evidence    Formulario abierto    INFO
+    ...    description=Vista completa del formulario
+    ```
+
+    Registra la ventana del navegador que controla SeleniumLibrary.
+
+=== ":material-selection: Elemento"
+
+    ```robotframework title="Captura de elemento" hl_lines="2"
+    Capture Element Evidence    css:#panel-titular    Datos del titular
+    ...    INFO    include_page=${TRUE}
+    ...    description=Se muestran los datos ingresados
+    ```
+
+    `include_page` añade una captura adicional para mostrar el contexto del elemento.
+
+=== ":material-monitor: Escritorio"
+
+    ```robotframework title="Captura de escritorio"
+    Capture Desktop Evidence    Aplicación abierta    INFO
+    ...    orientation=horizontal
+    ```
+
+    Captura el escritorio activo; no requiere SeleniumLibrary.
+
+=== ":material-text-box-outline: Pasos y mensajes"
+
+    ```robotframework title="Evidencia sin imagen"
+    Log Step    Validación terminada    PASS
+    Log Info    Folio registrado
+    Log Warning    Respuesta lenta
+    ```
+
+    Los mensajes complementan el paso actual.
+
+!!! note "Argumentos de las capturas"
+    `title` es el encabezado del paso; `status` define su estado y `description` se muestra debajo de la imagen. Utiliza `orientation=horizontal` o `orientation=vertical` si necesitas indicar la orientación.
+
+## 3. Ejecuta Robot y construye los documentos
+
+```bash title="Terminal" hl_lines="2 4"
+# Captura durante la prueba
 poetry run robot --outputdir output --listener evidoc.listener tests/
+# Genera después de la ejecución
 poetry run evidoc build --input-dir output/evidoc/metadata --output-dir output/evidoc/reports --formats pdf,docx
 ```
 
-El listener crea un `result.json` por prueba. `build` genera un PDF y un DOCX por caso y escribe `upload-manifest.json`. El nombre del documento procede del nombre del caso, con los caracteres del sistema de archivos ajustados. Cada página muestra como máximo dos capturas. Puedes reutilizar las mismas carpetas todas las veces que necesites: `build` selecciona el último resultado completo por caso y renueva el reporte correspondiente. No necesitas `merge` cuando tus metadatos están en la misma carpeta.
+## 4. Registra archivos descargados
 
-## 3. Registra otros archivos cuando corresponda
-
-Una vez que exista un archivo descargado, registra su ruta final:
-
-```robotframework
-Attach File    ${OUTPUT DIR}${/}caratula.pdf    description=Carátula de la póliza
+```robotframework title="Adjuntar archivo existente" hl_lines="1"
+Attach File    ${OUTPUT DIR}${/}caratula.pdf
+...    description=Carátula de la póliza
 ```
 
-`Attach File` registra su ruta absoluta en el resultado. Al construir el manifiesto, EviDoc comprueba que el archivo aún exista y agrega esa misma ruta a `files` del caso. No copia el archivo ni lo incrusta en PDF o Word.
+!!! warning "El archivo debe existir"
+    `Attach File` registra la ruta absoluta, no copia ni incrusta el archivo. Conserva el archivo en esa ubicación hasta generar el manifiesto y completar su uso.
 
-## 4. Reejecuta sin crear carpetas
+## 5. Reejecuta o asigna un defecto
 
-Si corriges un defecto y vuelves a ejecutar algunos casos, repite los mismos comandos apuntando a tus directorios configurados. Los casos no repetidos se conservan y los documentos de los casos repetidos se actualizan. [Consulta el ejemplo visual](../guias/reportes-y-salidas.md#reejecutar-en-la-misma-carpeta).
+Repite Robot y `build` en las mismas carpetas si vuelves a ejecutar un caso. No hace falta `merge`. Para agregar una clave de Jira u otro gestor al reporte:
 
-## 5. Añade defectos después de ejecutar
-
-```bash
-poetry run evidoc build --input-dir output/evidoc/metadata --output-dir output/evidoc/reports --defect 'Registrar solicitud=BUG-123'
+```bash title="Asociar el defecto al caso" hl_lines="1"
+poetry run evidoc build --input-dir output/evidoc/metadata --defect "Registrar solicitud=BUG-123"
 ```
 
-`Registrar solicitud` debe coincidir con `${TEST NAME}`. Si `build` selecciona exactamente un caso, basta `--defect BUG-123`. Cuando hay varios casos, nombra el caso para cada clave. Repite `--defect` para varias claves. Los defectos se escriben en los documentos generados sin modificar la evidencia registrada durante la ejecución.
-
-Consulta [todos los comandos](../guias/cli.md), [todas las keywords](../guias/robot-framework.md) y la [estructura de carpetas](../referencia/estructura-de-resultados.md).
+[Consultar todas las keywords :material-arrow-right:](../robot-library.html){ .md-button .md-button--primary }
+[Guía de Robot Framework](../guias/robot-framework.md){ .md-button }

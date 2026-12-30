@@ -1,28 +1,58 @@
-# Que es Evidoc
+# ¿Qué es EviDoc?
 
-## Definicion corta
+EviDoc es una herramienta para registrar lo que sucede durante una prueba y convertir esa evidencia en un **PDF o Word por caso de prueba**. Puedes integrarla en Robot Framework o utilizarla directamente desde Python.
 
-Evidoc es un motor de evidencia de pruebas que guarda resultados estructurados en disco y despues los transforma en reportes PDF o DOCX.
+## De la ejecución al reporte
 
-## Lo importante para usuarios finales
+<div class="evidoc-pipeline" markdown>
 
-Evidoc no intenta reemplazar tu framework de pruebas. Su responsabilidad es otra:
+<div markdown>
+:material-play-circle-outline: **Ejecuta**
 
-- Recibir eventos de ejecucion.
-- Persistir evidencia con estructura estable.
-- Relacionar pasos, logs y artefactos.
-- Generar un entregable que alguien no tecnico pueda leer.
+Tu framework realiza las acciones y validaciones.
+</div>
 
-## Lo que Evidoc no hace
+<div markdown>
+:material-camera-outline: **Captura**
 
-!!! warning "Limites actuales"
-    Evidoc no ejecuta pruebas por si mismo, no agenda ejecuciones, no versiona evidencia y no modela suites complejas como entidad de primer nivel. Su centro es la **prueba individual** y la **ejecución** en la que esa prueba vive.
+EviDoc guarda pasos, mensajes, imágenes y rutas de archivos.
+</div>
 
-## Resultado mental correcto
+<div markdown>
+:material-file-document-check-outline: **Genera**
 
-Piensa en Evidoc como una proceso de dos etapas:
+`build` convierte los resultados en documentos y un manifiesto.
+</div>
 
-1. **Captura**: una prueba produce un resultado JSON y una carpeta de artefactos.
-2. **Presentacion**: el motor toma esos resultados y genera reportes PDF o DOCX.
+</div>
 
-![Mapa de perfiles y responsabilidades](../assets/images/personas-map.svg)
+!!! tip "Captura una vez, genera cuando quieras"
+    El reporte se construye desde los metadatos en disco. Puedes cambiar los formatos, aplicar un filtro o añadir una clave de defecto sin volver a ejecutar la prueba.
+
+## ¿Qué puedes obtener?
+
+<div class="grid cards" markdown>
+
+-   :material-file-pdf-box: **PDF**
+
+    Evidencia por caso para compartir y revisar.
+
+-   :material-file-word-box: **DOCX**
+
+    Documento editable del mismo caso.
+
+-   :material-code-json: **Metadatos y manifiesto**
+
+    Resultados estructurados y una lista de archivos para integraciones.
+
+</div>
+
+## ¿Qué no hace EviDoc?
+
+EviDoc **no sustituye tu framework de pruebas** ni administra ejecuciones. Tu automatización sigue siendo responsable de las acciones, las verificaciones y el estado de cada caso. EviDoc registra y presenta la evidencia.
+
+[Instalar EviDoc :material-arrow-right:](../primeros-pasos/instalacion.md){ .md-button .md-button--primary }
+[Ver un ejemplo completo](../primeros-pasos/recorrido-guiado.md){ .md-button }
+
+*[DOCX]: Formato de documento editable de Microsoft Word.
+*[PDF]: Formato de documento portátil.

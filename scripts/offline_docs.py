@@ -1,4 +1,4 @@
-"""Keep Material's file:// search shim inside the distributable manual."""
+"""Include the Robot reference and keep the manual usable from file://."""
 
 from __future__ import annotations
 
@@ -6,9 +6,17 @@ import os
 from pathlib import Path
 
 from mkdocs.config.defaults import MkDocsConfig
+from mkdocs.structure.files import File, Files
 
 _REMOTE_SHIM = "https://unpkg.com/iframe-worker/shim"
 _SHIM = Path("assets/javascripts/iframe-worker-shim.js")
+
+
+def on_files(files: Files, config: MkDocsConfig) -> Files:
+    """Add the same bundled Libdoc reference to the published and offline manual."""
+    reference = Path(config.docs_dir).parent / "evidoc/resources/docs/robot-library.html"
+    files.append(File.generated(config, "robot-library.html", content=reference.read_bytes()))
+    return files
 
 
 def on_post_build(config: MkDocsConfig) -> None:
