@@ -1,13 +1,27 @@
-# Guias tecnicas
+# Guías de uso
 
-Aqui la teoria ya no es suficiente. Esta seccion explica como operar Evidoc desde cada interfaz disponible.
+Elige cómo quieres trabajar con tus evidencias.
 
-<div class="grid cards" markdown>
+<div class="grid cards evidoc-nav" markdown>
 
-- [CLI](cli.md)
-- [TUI](tui.md)
-- [Python API](python-api.md)
-- [Robot Framework](robot-framework.md)
-- [Reportes y salidas](reportes-y-salidas.md)
+-   :material-console: **[CLI](cli.md)**
+
+    Genera, filtra y combina resultados mediante comandos.
+
+-   :material-robot-outline: **[Robot Framework](robot-framework.md)**
+
+    Consulta argumentos, capturas, logs y la biblioteca de keywords.
+
+-   :material-language-python: **[API Python](python-api.md)**
+
+    Registra evidencias y construye reportes desde tus scripts.
+
+-   :material-monitor-dashboard: **[Interfaz de consola](tui.md)**
+
+    Selecciona carpetas y genera sin escribir comandos largos.
+
+-   :material-file-document-multiple-outline: **[Reportes y reejecuciones](reportes-y-salidas.md)**
+
+    Reutiliza tus rutas y entiende el manifiesto.
 
 </div>

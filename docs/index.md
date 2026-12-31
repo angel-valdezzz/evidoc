@@ -9,8 +9,6 @@ hide:
 
 <div markdown>
 
-<span class="evidoc-kicker">DOCUMENTACIÓN · EVIDENCIAS QA</span>
-
 ## De una prueba a un entregable
 
 Captura lo que sucede durante tus pruebas y genera evidencias PDF o Word, sin volver a ejecutar el caso.
@@ -41,57 +39,34 @@ PDF, Word y manifiesto
 
 ## ¿Qué necesitas hacer?
 
-<div class="grid cards" markdown>
+<div class="grid cards evidoc-nav" markdown>
 
--   :material-rocket-launch-outline:{ .lg .middle } **Instalar EviDoc**
+-   :material-rocket-launch-outline: **[Instalar EviDoc](primeros-pasos/instalacion.md)**
 
-    ---
+    Prepara tu proyecto Poetry e instala el wheel.
 
-    Prepara tu proyecto Poetry e instala el wheel. 
+-   :material-camera-outline: **[Capturar evidencia](primeros-pasos/evidencia-robot.md)**
 
-    [Ir a instalación :material-arrow-right:](primeros-pasos/instalacion.md)
+    Agrega capturas, pasos y adjuntos a tus pruebas de Robot.
 
--   :material-camera-outline:{ .lg .middle } **Capturar evidencia**
+-   :material-file-pdf-box: **[Construir reportes](guias/cli.md#build-documentos-y-manifiesto)**
 
-    ---
+    Selecciona formatos, estados y defectos.
 
-    Registra páginas, elementos, escritorio, pasos y adjuntos desde Robot.
+-   :material-refresh: **[Reejecutar casos](guias/reportes-y-salidas.md#reejecutar-en-la-misma-carpeta)**
 
-    [Ver ejemplos de keywords :material-arrow-right:](guias/robot-framework.md)
+    Actualiza reportes sin cambiar de carpeta de metadatos.
 
--   :material-file-pdf-box:{ .lg .middle } **Construir reportes**
+-   :material-language-python: **[Integrar desde Python](guias/python-api.md)**
 
-    ---
+    Registra resultados y genera documentos con la API.
 
-    Genera documentos por caso; selecciona formatos, estados y defectos.
+-   :material-tune-variant: **[Configurar mi proyecto](primeros-pasos/configuracion-basica.md)**
 
-    [Guía de build :material-arrow-right:](guias/cli.md#build-documentos-y-manifiesto)
-
--   :material-refresh:{ .lg .middle } **Reejecutar casos**
-
-    ---
-
-    Usa la misma carpeta de metadatos y recupera los últimos resultados.
-
-    [Reejecutar sin duplicados :material-arrow-right:](guias/reportes-y-salidas.md#reejecutar-en-la-misma-carpeta)
-
--   :material-code-braces:{ .lg .middle } **Integrar desde Python**
-
-    ---
-
-    Captura resultados y crea reportes con la API pública.
-
-    [Consultar API Python :material-arrow-right:](guias/python-api.md)
-
--   :material-tune-variant:{ .lg .middle } **Configurar mi proyecto**
-
-    ---
-
-    Define carpetas, formatos, almacenamiento y encabezados.
-
-    [Configurar EviDoc :material-arrow-right:](primeros-pasos/configuracion-basica.md)
+    Personaliza carpetas, formatos y encabezados.
 
 </div>
+
 
 ## Ruta rápida
 
@@ -107,4 +82,4 @@ PDF, Word y manifiesto
 !!! tip "¿Algo no funciona?"
     Consulta [Solución de problemas](operacion/troubleshooting.md) para localizar problemas de rutas, capturas, archivos externos y reejecuciones.
 
-[Qué es EviDoc](panorama/que-es-evidoc.md) · [Interfaz de consola](guias/tui.md) · [Referencia técnica](referencia/index.md)
+[Qué es EviDoc](panorama/que-es-evidoc.md) · [Interfaz de consola](guias/tui.md) · [Referencia](referencia/index.md)

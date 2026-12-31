@@ -1,12 +1,19 @@
-# Operacion
+# Ayuda
 
-La documentacion no termina en "como correrlo". Tambien define como usar Evidoc de forma sostenible.
+Encuentra soluciones a problemas frecuentes y recomendaciones para organizar tu evidencia.
 
-<div class="grid cards" markdown>
+<div class="grid cards evidoc-nav" markdown>
 
-- [Buenas practicas](buenas-practicas.md)
-- [Troubleshooting](troubleshooting.md)
-- [Guia CLI](../guias/cli.md)
-- [Referencia de comandos](../referencia/comandos-y-keywords.md)
+-   :material-check-circle-outline: **[Buenas prácticas](buenas-practicas.md)**
+
+    Conserva archivos útiles y crea reportes legibles.
+
+-   :material-tools: **[Solución de problemas](troubleshooting.md)**
+
+    Diagnostica capturas, rutas, adjuntos y reejecuciones.
+
+-   :material-refresh: **[Reejecuciones](../guias/reportes-y-salidas.md#reejecutar-en-la-misma-carpeta)**
+
+    Entiende qué resultados se seleccionan al volver a ejecutar.
 
 </div>

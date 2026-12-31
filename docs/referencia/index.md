@@ -1,11 +1,19 @@
 # Referencia
 
-Consulta rapida para datos exactos del producto.
+Consulta nombres, formatos, estados y convenciones de los archivos de EviDoc.
 
-<div class="grid cards" markdown>
+<div class="grid cards evidoc-nav" markdown>
 
-- [Estructura de resultados](estructura-de-resultados.md)
-- [Comandos y keywords](comandos-y-keywords.md)
-- [Estados y convenciones](estados-y-convenciones.md)
+-   :material-folder-tree-outline: **[Estructura de resultados](estructura-de-resultados.md)**
+
+    Identifica carpetas, intentos y campos JSON.
+
+-   :material-console: **[Comandos y keywords](comandos-y-keywords.md)**
+
+    Busca una operación y accede a sus parámetros.
+
+-   :material-check-decagram-outline: **[Estados y convenciones](estados-y-convenciones.md)**
+
+    Distingue los estados de las pruebas y los pasos.
 
 </div>

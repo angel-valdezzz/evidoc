@@ -73,3 +73,130 @@
   .md-typeset .evidoc-comparison { grid-template-columns: 1fr; }
   .md-typeset .evidoc-hero h2 { font-size: 1.55rem; }
 }
+
+/* Manual navigation, reference tables and examples. All assets remain local. */
+[data-md-color-scheme="default"] {
+  --evidoc-surface: #fff;
+  --evidoc-soft: #eef1ff;
+  --md-code-bg-color: #f4f6fb;
+  --md-code-fg-color: #20294a;
+  --md-code-hl-color: #ffdc764d;
+  --md-code-hl-string-color: #09694f;
+  --md-code-hl-keyword-color: #3730a3;
+  --md-code-hl-comment-color: #586b83;
+  --md-code-hl-number-color: #ad2544;
+  --md-code-hl-function-color: #005bab;
+  --md-code-hl-name-color: #29345d;
+  --md-code-hl-operator-color: #964365;
+}
+[data-md-color-scheme="slate"] {
+  --evidoc-surface: #202337;
+  --evidoc-soft: #303753;
+  --md-code-bg-color: #171b30;
+  --md-code-fg-color: #e1e8ff;
+  --md-code-hl-color: #b68a334d;
+  --md-code-hl-string-color: #87e6bb;
+  --md-code-hl-keyword-color: #c3b1ff;
+  --md-code-hl-comment-color: #a3b6ce;
+  --md-code-hl-number-color: #ff9db1;
+  --md-code-hl-function-color: #7fc7ff;
+  --md-code-hl-name-color: #e1e8ff;
+  --md-code-hl-operator-color: #f6aaca;
+}
+.md-typeset h2 {
+  color: var(--evidoc-blue);
+  border-bottom: 1px solid var(--evidoc-line);
+  padding-bottom: .25em;
+  position: relative;
+  line-height: 1.3;
+}
+.md-typeset h2::before {
+  content: ""; position: absolute; bottom: -1px; left: 0;
+  width: 1.8rem; height: 3px; border-radius: 3px;
+  background: var(--evidoc-red);
+}
+.md-typeset h3 { color: var(--evidoc-blue); }
+.md-typeset .evidoc-hero h2 { border: 0; padding: 0; }
+.md-typeset .evidoc-hero h2::before { display: none; }
+.md-typeset .evidoc-nav > ul > li {
+  position: relative; min-height: 5.5rem; padding: 1rem 2rem 1rem 1rem;
+  background: var(--evidoc-surface); border-left: 3px solid var(--evidoc-blue);
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.md-typeset .evidoc-nav > ul > li > p:first-child {
+  color: var(--evidoc-blue); font-size: .86rem; margin: 0 0 .5rem;
+}
+.md-typeset .evidoc-nav > ul > li > p:first-child .twemoji { font-size: 1.05rem; margin-right: .15rem; }
+.md-typeset .evidoc-nav > ul > li > p:last-child { color: var(--evidoc-muted); margin-bottom: 0; }
+.md-typeset .evidoc-nav > ul > li a::after { content: ""; position: absolute; inset: 0; border-radius: .6rem; z-index: 1; }
+.md-typeset .evidoc-nav > ul > li::after {
+  content: "→"; position: absolute; right: .75rem; top: 1rem;
+  color: var(--evidoc-blue); font-size: 1rem; pointer-events: none;
+}
+.md-typeset .evidoc-nav > ul > li:hover,
+.md-typeset .evidoc-nav > ul > li:focus-within {
+  background: var(--evidoc-soft); border-color: var(--evidoc-blue);
+  box-shadow: 0 5px 16px #00008f18;
+}
+.md-typeset .evidoc-nav a:focus-visible::after { outline: 2px solid var(--evidoc-red); outline-offset: 3px; }
+.md-typeset .evidoc-pipeline {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: .65rem; margin: 1.1rem 0;
+}
+.md-typeset .evidoc-pipeline > div {
+  border: 1px solid var(--evidoc-line); border-top: 3px solid var(--evidoc-blue);
+  border-radius: .7rem; padding: .8rem; background: var(--evidoc-card); position: relative;
+}
+.md-typeset .evidoc-pipeline > div:not(:last-child)::after {
+  content: "→"; position: absolute; right: -.64rem; top: 45%; z-index: 1;
+  background: var(--evidoc-surface); color: var(--evidoc-red); font-weight: bold;
+  width: 1rem; text-align: center; border-radius: 100%;
+}
+.md-typeset .evidoc-pipeline p { margin: .25rem 0; }
+.md-typeset .evidoc-pipeline strong, .md-typeset .evidoc-pipeline .twemoji { color: var(--evidoc-blue); }
+.md-typeset table:not([class]) {
+  border-radius: .65rem; overflow: hidden; width: 100%;
+  border-collapse: separate; border-spacing: 0;
+}
+.md-typeset .md-typeset__table { display: block; }
+.md-typeset table:not([class]) th {
+  background: var(--md-primary-fg-color); color: #fff;
+  font-size: .72rem; font-weight: 650; padding: .7rem .8rem;
+}
+.md-typeset table:not([class]) td { padding: .65rem .8rem; vertical-align: top; border-color: var(--evidoc-line); }
+.md-typeset table:not([class]) tbody tr:nth-child(even) { background: var(--evidoc-card); }
+.md-typeset table:not([class]) tbody tr:hover { background: var(--evidoc-soft); }
+.md-typeset table:not([class]) td:first-child { color: var(--evidoc-blue); font-weight: 600; }
+.md-typeset table:not([class]) td code { overflow-wrap: anywhere; }
+.md-typeset .highlight { border: 1px solid var(--evidoc-line); border-radius: .5rem; overflow: hidden; }
+.md-typeset .highlight pre { margin: 0; }
+.md-typeset .highlight .filename {
+  background: var(--evidoc-soft); color: var(--evidoc-blue); font-weight: 700;
+  border-bottom: 1px solid var(--evidoc-line); padding: .5rem .75rem;
+}
+.md-typeset .highlight .hll { box-shadow: inset 3px 0 var(--evidoc-red); }
+.md-typeset .highlight .c1, .md-typeset .highlight .c { font-style: italic; }
+.md-typeset .highlight .nb, .md-typeset .highlight .nf { font-weight: 600; }
+.md-typeset .tabbed-set { border: 1px solid var(--evidoc-line); border-radius: .65rem; overflow: hidden; }
+.md-typeset .tabbed-labels { background: var(--evidoc-card); padding: 0 .4rem; }
+.md-typeset .tabbed-labels > label { font-weight: 650; }
+.md-typeset .tabbed-block { padding: .75rem; }
+.md-typeset .tabbed-block > :first-child { margin-top: 0; }
+.md-typeset .tabbed-block > :last-child { margin-bottom: 0; }
+.md-typeset .admonition, .md-typeset details { border-radius: .5rem; }
+.md-typeset .md-button { border-radius: .45rem; }
+.md-typeset .evidoc-status.warn { color: #785000; background: #fff0bd; }
+.md-typeset .evidoc-status.info { color: #194b88; background: #e1edff; }
+.md-typeset .evidoc-status.skip { color: #4c5261; background: #e7e9ee; }
+.md-typeset .evidoc-note { color: var(--evidoc-muted); font-size: .74rem; }
+.md-typeset .evidoc-comparison > div { border-radius: .7rem; background: var(--evidoc-surface); }
+.md-typeset .evidoc-comparison .evidoc-selected { background: var(--evidoc-soft); }
+.md-typeset .evidoc-comparison table:not([class]) td, .md-typeset .evidoc-comparison table:not([class]) th { padding: .4rem; }
+@media (max-width: 45em) {
+  .md-typeset .evidoc-pipeline { grid-template-columns: 1fr; }
+  .md-typeset .evidoc-pipeline > div:not(:last-child)::after { content: "↓"; left: calc(50% - .5rem); top: auto; bottom: -.7rem; }
+  .md-typeset .evidoc-nav > ul > li { min-height: 0; }
+}
+
+/* Bash's lexer deliberately leaves executable names and flags as plain text. */
+.md-typeset .language-bash code { color: var(--evidoc-blue); }

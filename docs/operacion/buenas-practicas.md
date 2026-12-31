@@ -1,46 +1,24 @@
-# Buenas practicas
+# Buenas prácticas
 
-## Para que el reporte sea claro y útil
+## Evidencia fácil de leer
 
-- Cuenta una historia por pasos.
-- Adjunta solo evidencia que sirva para defender una conclusion.
-- Evita logs repetitivos o de bajo valor.
-- Usa nombres de prueba entendibles fuera del equipo tecnico.
+- [ ] Nombra la prueba según la operación que valida.
+- [ ] Separa acciones y verificaciones mediante `Log Step`.
+- [ ] Captura pantallas con contexto suficiente para entender el resultado.
+- [ ] Describe qué se está comprobando, no solo lo que aparece en pantalla.
 
-## Para que el almacenamiento siga sano
+## Organización de archivos
 
-- Separa `results/` de `reports/`.
-- Limpia evidencia obsoleta cuando ya no tenga valor operativo.
-- Mantiene consistencia en `run_id` y `test_id`.
+- Mantén metadatos y reportes en carpetas diferentes.
+- Usa una carpeta de metadatos estable para las reejecuciones del mismo conjunto de casos.
+- Conserva las capturas y adjuntos originales mientras necesites construir o cargar los documentos.
+- Usa `upload-manifest.json` para identificar los archivos de la última generación, especialmente cuando apliques filtros.
 
-## Para equipos mixtos
+!!! warning "Protege los datos de tus pruebas"
+    Revisa las imágenes, mensajes y archivos antes de compartirlos. Evita registrar credenciales, datos personales o información de clientes que no sea necesaria para la evidencia. El almacenamiento `base64` no cifra ni protege las capturas.
 
-=== "QA manual"
+## Reutiliza los resultados
 
-    Prefiere revisar reportes `pdf` y validar que el lenguaje de pasos sea legible.
+Repite `build` cuando cambies formatos, estados o defectos. No es necesario repetir las pruebas solo para cambiar la salida.
 
-=== "QA automatizacion"
-
-    Estandariza keywords, nombres de screenshot y descripciones.
-
-=== "Desarrollo"
-
-    Usa la API y revisa JSON cuando el reporte no explique suficiente.
-
-## Para mantener calidad tecnica
-
-- Ejecuta `ruff` como linter y formatter de referencia.
-- Ejecuta `mypy` antes de fusionar cambios que toquen contratos, renderers o integraciones.
-- Ejecuta `import-linter` cuando cambie la relacion entre `domain`, `application`, `infrastructure` o `interfaces`.
-- Usa todas las comprobaciones de calidad antes de publicar cambios importantes.
-
-```bash
-poetry run ruff check . && poetry run mypy evidoc tests scripts && poetry run lint-imports && poetry run pytest tests/unit -m unit && poetry run pytest tests/acceptance -m acceptance
-```
-
-## Para trabajar desde VS Code
-
-- El repositorio ya incluye formato al guardar con Ruff.
-- `mypy` queda integrado como proveedor de diagnosticos del workspace.
-- `Error Lens` puede mostrar en linea los hallazgos de Ruff y mypy.
-- Para ver contratos de arquitectura como diagnosticos del editor, ejecuta la tarea `Import Linter: VSCode diagnostics`.
+[Reportes y reejecuciones](../guias/reportes-y-salidas.md){ .md-button }
