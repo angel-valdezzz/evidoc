@@ -26,8 +26,8 @@ Encuentra la operación que necesitas y abre su guía para consultar ejemplos y 
     | `Log Info` / `Log Warning` / `Log Error` | Registrar mensajes. |
     | `Attach File` | Registrar la ruta de un archivo existente. |
 
-    [Abrir Libdoc :material-arrow-right:](../robot-library.html){ .md-button .md-button--primary }
-    [Ejemplos y argumentos](../guias/robot-framework.md){ .md-button }
+    [Catálogo de keywords :material-arrow-right:](../robot-library.html){ .md-button .md-button--primary }
+    [Ejemplo paso a paso](../primeros-pasos/evidencia-robot.md){ .md-button }
 
 === ":material-language-python: API Python"
 
