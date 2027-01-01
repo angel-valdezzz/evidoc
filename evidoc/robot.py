@@ -9,7 +9,7 @@ PDF o DOCX posteriormente, sin volver a ejecutar las pruebas.
 Instala EviDoc en el mismo entorno de Python donde ejecutas Robot Framework.
 Importa la biblioteca en la sección Settings de tu suite:
 
-| *** Settings ***
+| ``*** Settings ***``
 | Library    evidoc.robot
 
 Para capturar páginas o elementos de un navegador, importa también
@@ -38,10 +38,10 @@ Después puedes generar los documentos desde los metadatos de la ejecución:
 
 = Ejemplo de una prueba =
 
-| *** Settings ***
+| ``*** Settings ***``
 | Library    evidoc.robot
 |
-| *** Test Cases ***
+| ``*** Test Cases ***``
 | Validar importe
 |     Should Be Equal As Numbers    1250    1250
 |     Log Step    Validar importe    PASS
@@ -145,7 +145,7 @@ class RobotLibrary:
 
         Con un navegador abierto y un formulario disponible:
 
-        | *** Keywords ***
+        | ``*** Keywords ***``
         | Documentar confirmación
         |     Wait Until Element Is Visible    css:#confirmacion
         |     Capture Page Evidence    Solicitud confirmada    PASS
@@ -198,7 +198,7 @@ class RobotLibrary:
 
         = Ejemplo =
 
-        | *** Keywords ***
+        | ``*** Keywords ***``
         | Documentar folio
         |     Wait Until Element Is Visible    css:#folio
         |     Capture Element Evidence    css:#folio    Folio generado    PASS
@@ -250,7 +250,7 @@ class RobotLibrary:
 
         = Ejemplo =
 
-        | *** Keywords ***
+        | ``*** Keywords ***``
         | Documentar ventana nativa
         |     Log Step    Verificar descarga    INFO
         |     Capture Desktop Evidence    Diálogo de descarga    INFO
@@ -296,7 +296,7 @@ class RobotLibrary:
 
         = Ejemplo =
 
-        | *** Keywords ***
+        | ``*** Keywords ***``
         | Validar monto
         |     [Arguments]    ${esperado}    ${obtenido}
         |     Should Be Equal As Numbers    ${esperado}    ${obtenido}
@@ -341,7 +341,7 @@ class RobotLibrary:
 
         Si SeleniumLibrary tiene un navegador abierto:
 
-        | *** Keywords ***
+        | ``*** Keywords ***``
         | Capturar desde biblioteca
         |     Capture Screenshot    library=SeleniumLibrary
         |     ...    title=Pantalla de resultados
@@ -349,7 +349,7 @@ class RobotLibrary:
 
         Si ya dispones de un controlador en una variable de Robot:
 
-        | *** Keywords ***
+        | ``*** Keywords ***``
         | Capturar desde controlador
         |     [Arguments]    ${driver}
         |     Capture Screenshot    driver=${driver}    title=Estado de la aplicación
@@ -397,7 +397,7 @@ class RobotLibrary:
 
         En una suite que también importa OperatingSystem:
 
-        | *** Keywords ***
+        | ``*** Keywords ***``
         | Registrar carátula
         |     ${archivo}=    Set Variable    ${OUTPUT DIR}${/}caratula.pdf
         |     File Should Exist    ${archivo}
@@ -429,7 +429,7 @@ class RobotLibrary:
 
         = Ejemplo =
 
-        | *** Keywords ***
+        | ``*** Keywords ***``
         | Registrar identificador
         |     [Arguments]    ${folio}
         |     Log Step    Consultar solicitud    PASS
@@ -458,7 +458,7 @@ class RobotLibrary:
 
         = Ejemplo =
 
-        | *** Keywords ***
+        | ``*** Keywords ***``
         | Registrar lentitud
         |     [Arguments]    ${segundos}
         |     Log Step    Medir respuesta    INFO
@@ -491,7 +491,7 @@ class RobotLibrary:
 
         = Ejemplo =
 
-        | *** Keywords ***
+        | ``*** Keywords ***``
         | Validar respuesta
         |     [Arguments]    ${codigo}
         |     IF    ${codigo} != 200

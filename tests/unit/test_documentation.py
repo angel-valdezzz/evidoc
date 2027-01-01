@@ -62,6 +62,8 @@ def test_bundled_libdoc_has_rendered_spanish_documentation() -> None:
     assert spec["keywords"] == bundled["keywords"]
     assert "Instalación y configuración" in spec["doc"]
     assert "<h" in spec["doc"] and "<pre" in spec["doc"]
+    assert "*** Settings ***" in spec["doc"]
+    assert "*** Test Cases ***" in spec["doc"]
     assert len(spec["keywords"]) == 9
     for doc in [spec["doc"], *(keyword["doc"] for keyword in spec["keywords"])]:
         assert "&lt;p&gt;" not in doc and "&lt;h2&gt;" not in doc
@@ -70,3 +72,4 @@ def test_bundled_libdoc_has_rendered_spanish_documentation() -> None:
         assert "Argumentos" in keyword["doc"]
         assert "Ejemplo" in keyword["doc"]
         assert "Retorno" in keyword["doc"]
+        assert "*** Keywords ***" in keyword["doc"]
