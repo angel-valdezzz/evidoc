@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 from evidoc.robot import RobotLibrary
+from robot.libdoc import LibraryDocumentation
 
 pytestmark = pytest.mark.unit
 
@@ -118,3 +119,27 @@ def test_capture_screenshot_keyword_can_resolve_library(
 def test_capture_screenshot_requires_explicit_target() -> None:
     with pytest.raises(ValueError):
         RobotLibrary().capture_screenshot()
+
+
+@pytest.mark.parametrize("library_name", ["evidoc.robot", "evidoc.robot.RobotLibrary"])
+def test_libdoc_exposes_spanish_keyword_documentation(library_name: str) -> None:
+    documentation = LibraryDocumentation(library_name)
+    assert "Instalación y configuración" in documentation.doc
+    assert "Elegir una keyword" in documentation.doc
+    names = {
+        "Capture Page Evidence",
+        "Capture Element Evidence",
+        "Capture Desktop Evidence",
+        "Capture Screenshot",
+        "Attach File",
+        "Log Step",
+        "Log Info",
+        "Log Warning",
+        "Log Error",
+    }
+    assert {keyword.name for keyword in documentation.keywords} == names
+    for keyword in documentation.keywords:
+        assert "Argumentos" in keyword.doc
+        assert "Ejemplo" in keyword.doc
+        assert "Retorno" in keyword.doc
+        assert "<p>" not in keyword.doc and "<h2>" not in keyword.doc

@@ -10,7 +10,7 @@ Elige cómo quieres trabajar con tus evidencias.
 
 -   :material-robot-outline: **[Robot Framework](robot-framework.md)**
 
-    Consulta argumentos, capturas, logs y la biblioteca de keywords.
+    Integra EviDoc con tus pruebas y consulta el catálogo de keywords.
 
 -   :material-language-python: **[API Python](python-api.md)**
 

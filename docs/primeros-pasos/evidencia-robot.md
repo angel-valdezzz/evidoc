@@ -25,38 +25,46 @@ Este ejemplo ilustra una aplicación de prueba: sustituye la URL y el localizado
 
 === ":material-monitor-screenshot: Página"
 
-    ```robotframework title="Captura de página"
-    Capture Page Evidence    Formulario abierto    INFO
-    ...    description=Vista completa del formulario
+    ```robotframework title="Captura de página" hl_lines="3-4"
+    *** Keywords ***
+    Documentar formulario
+        Capture Page Evidence    Formulario abierto    INFO
+        ...    description=Área visible del formulario
     ```
 
     Registra la ventana del navegador que controla SeleniumLibrary.
 
 === ":material-selection: Elemento"
 
-    ```robotframework title="Captura de elemento" hl_lines="2"
-    Capture Element Evidence    css:#panel-titular    Datos del titular
-    ...    INFO    include_page=${TRUE}
-    ...    description=Se muestran los datos ingresados
+    ```robotframework title="Captura de elemento" hl_lines="3-5"
+    *** Keywords ***
+    Documentar titular
+        Capture Element Evidence    css:#panel-titular    Datos del titular
+        ...    INFO    include_page=${TRUE}
+        ...    description=Se muestran los datos ingresados
     ```
 
     `include_page` añade una captura adicional para mostrar el contexto del elemento.
 
 === ":material-monitor: Escritorio"
 
-    ```robotframework title="Captura de escritorio"
-    Capture Desktop Evidence    Aplicación abierta    INFO
-    ...    orientation=horizontal
+    ```robotframework title="Captura de escritorio" hl_lines="3-4"
+    *** Keywords ***
+    Documentar aplicación
+        Capture Desktop Evidence    Aplicación abierta    INFO
+        ...    orientation=horizontal
     ```
 
     Captura el escritorio activo; no requiere SeleniumLibrary.
 
 === ":material-text-box-outline: Pasos y mensajes"
 
-    ```robotframework title="Evidencia sin imagen"
-    Log Step    Validación terminada    PASS
-    Log Info    Folio registrado
-    Log Warning    Respuesta lenta
+    ```robotframework title="Evidencia sin imagen" hl_lines="3-5"
+    *** Keywords ***
+    Documentar validación
+        Log Step    Validación terminada    PASS
+        Log Info    Folio registrado
+        Log Warning    Respuesta lenta
     ```
 
     Los mensajes complementan el paso actual.
@@ -75,9 +83,11 @@ poetry run evidoc build --input-dir output/evidoc/metadata --output-dir output/e
 
 ## 4. Registra archivos descargados
 
-```robotframework title="Adjuntar archivo existente" hl_lines="1"
-Attach File    ${OUTPUT DIR}${/}caratula.pdf
-...    description=Carátula de la póliza
+```robotframework title="Adjuntar archivo existente" hl_lines="3-4"
+*** Keywords ***
+Registrar carátula
+    Attach File    ${OUTPUT DIR}${/}caratula.pdf
+    ...    description=Carátula de la póliza
 ```
 
 !!! warning "El archivo debe existir"
